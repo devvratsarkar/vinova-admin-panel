@@ -293,20 +293,25 @@ function ChoiceCard({ active, onClick, icon, color, bg, title, text }) {
   )
 }
 
-function NumberField({ label, name, min, step, md = 6, values, errors, touched, onChange, onBlur }) {
+function NumberField({ label, name, min, max, step, hint, md = 6, values, errors, touched, onChange, onBlur }) {
   return (
     <Form.Group as={Col} md={md} className="mb-3">
-      <Form.Label>{label} <span className="required_icon">*</span></Form.Label>
+      <Form.Label>
+        {label} <span className="required_icon">*</span>
+        {max != null && <span className="text-muted fw-normal ms-1" style={{ fontSize: '0.78rem' }}>(max {max})</span>}
+      </Form.Label>
       <Form.Control
         type="number"
         name={name}
         min={min}
+        max={max}
         step={step}
         placeholder="0"
         value={values[name]}
         onChange={onChange}
         onBlur={onBlur}
       />
+      {hint && !errors[name] && <div className="text-muted mt-1" style={{ fontSize: '0.78rem' }}>{hint}</div>}
       <FieldError error={errors[name]} touched={touched[name]} />
     </Form.Group>
   )
@@ -387,6 +392,9 @@ export default function WorkingRule() {
   const onlineMinutes = Number(values.online_duration) || 0
   const inPersonCapacity = Number(values.in_person_capacity) || 0
   const onlineCapacity = Number(values.online_capacity) || 0
+  const maxCapacity = slotMinutes > 0 ? Math.floor(1440 / slotMinutes) : undefined
+  const maxInPersonCapacity = inPersonMinutes > 0 ? Math.floor(1440 / inPersonMinutes) : undefined
+  const maxOnlineCapacity = onlineMinutes > 0 ? Math.floor(1440 / onlineMinutes) : undefined
   const inPersonConfirmation = CONFIRMATION_OPTIONS.find((item) => item.value === values.in_person_confirmation)
   const onlineConfirmation = CONFIRMATION_OPTIONS.find((item) => item.value === values.online_confirmation)
   const fieldProps = { values, errors, touched, onChange: handleChange, onBlur: handleBlur }
@@ -543,12 +551,12 @@ export default function WorkingRule() {
             {isBoth ? (
               <>
                 <Row>
-                  <NumberField label="In-person duration (minutes)" name="in_person_duration" min={1} step={1} {...fieldProps} />
-                  <NumberField label="Online duration (minutes)" name="online_duration" min={1} step={1} {...fieldProps} />
+                  <NumberField label="In-person duration (minutes)" name="in_person_duration" min={1} max={1440} step={1} {...fieldProps} />
+                  <NumberField label="Online duration (minutes)" name="online_duration" min={1} max={1440} step={1} {...fieldProps} />
                 </Row>
                 <Row>
-                  <NumberField label="In-person daily capacity" name="in_person_capacity" min={1} step={1} {...fieldProps} />
-                  <NumberField label="Online daily capacity" name="online_capacity" min={1} step={1} {...fieldProps} />
+                  <NumberField label="In-person daily capacity" name="in_person_capacity" min={1} max={maxInPersonCapacity} step={1} hint={maxInPersonCapacity != null ? `Max ${maxInPersonCapacity} slots fit in 24 hours with ${inPersonMinutes}-min slots` : undefined} {...fieldProps} />
+                  <NumberField label="Online daily capacity" name="online_capacity" min={1} max={maxOnlineCapacity} step={1} hint={maxOnlineCapacity != null ? `Max ${maxOnlineCapacity} slots fit in 24 hours with ${onlineMinutes}-min slots` : undefined} {...fieldProps} />
                 </Row>
                 {inPersonMinutes >= 5 && onlineMinutes >= 5 && inPersonCapacity >= 1 && onlineCapacity >= 1 && (
                   <div className="px-3 py-3" style={{ background: '#f8fafc', border: '1px solid #e8edf3', borderRadius: 10, color: '#475569', fontSize: 13 }}>
@@ -559,8 +567,8 @@ export default function WorkingRule() {
             ) : (
               <>
                 <Row>
-                  <NumberField label="Duration per slot (minutes)" name="duration_per_slot" min={1} step={1} {...fieldProps} />
-                  <NumberField label="Daily capacity (max patients)" name="daily_capacity" min={1} step={1} {...fieldProps} />
+                  <NumberField label="Duration per slot (minutes)" name="duration_per_slot" min={1} max={1440} step={1} {...fieldProps} />
+                  <NumberField label="Daily capacity (max patients)" name="daily_capacity" min={1} max={maxCapacity} step={1} hint={maxCapacity != null ? `Max ${maxCapacity} slots fit in 24 hours with ${slotMinutes}-min slots` : undefined} {...fieldProps} />
                 </Row>
                 {slotMinutes >= 5 && capacity >= 1 && (
                   <div className="px-3 py-3" style={{ background: '#f8fafc', border: '1px solid #e8edf3', borderRadius: 10, color: '#475569', fontSize: 13 }}>

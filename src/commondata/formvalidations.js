@@ -1250,9 +1250,26 @@ const optionalNumber = (message, min = 0) =>
     .typeError(message)
     .min(min, message);
 
-const slotField = () => optionalNumber("Enter a slot duration of at least 5 minutes", 5).required("Slot duration is required");
+const slotField = () =>
+  optionalNumber("Enter a slot duration of at least 5 minutes", 5)
+    .max(1440, "Slot duration cannot exceed 1440 minutes (24 hours)")
+    .required("Slot duration is required");
 
-const capacityField = () => optionalNumber("Enter a daily capacity of at least 1", 1).required("Daily capacity is required");
+const capacityField = (durationField = "duration_per_slot") => () =>
+  optionalNumber("Enter a daily capacity of at least 1", 1)
+    .test("max-24h", "", function (value) {
+      if (!value) return true;
+      const duration = Number(this.parent[durationField]);
+      if (!duration || duration <= 0) return true;
+      const maxCapacity = Math.floor(1440 / duration);
+      if (value > maxCapacity) {
+        return this.createError({
+          message: `With ${duration}-minute slots, max capacity is ${maxCapacity} (keeps total within 24 hours)`,
+        });
+      }
+      return true;
+    })
+    .required("Daily capacity is required");
 
 const confirmationField = () =>
   Yup.string()
@@ -1280,12 +1297,12 @@ export const OptometristWorkingRulesValidation = Yup.object().shape({
     otherwise: (schema) => schema,
   }),
   duration_per_slot: whenVisit(["in_person", "online"], slotField),
-  daily_capacity: whenVisit(["in_person", "online"], capacityField),
+  daily_capacity: whenVisit(["in_person", "online"], capacityField("duration_per_slot")),
   booking_confirmation: whenVisit(["in_person", "online"], confirmationField),
   in_person_duration: whenVisit(["both"], slotField),
   online_duration: whenVisit(["both"], slotField),
-  in_person_capacity: whenVisit(["both"], capacityField),
-  online_capacity: whenVisit(["both"], capacityField),
+  in_person_capacity: whenVisit(["both"], capacityField("in_person_duration")),
+  online_capacity: whenVisit(["both"], capacityField("online_duration")),
   in_person_confirmation: whenVisit(["both"], confirmationField),
   online_confirmation: whenVisit(["both"], confirmationField),
 });
