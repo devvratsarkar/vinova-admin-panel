@@ -90,7 +90,7 @@ export default function Ledger() {
             <Col xs={12} md={6} xl={3}>
               <Kpi
                 icon={<IoCashOutline size={18} />}
-                label="Pending commissions"
+                label="commissions"
                 value={compact(data.pendingCommissions)}
                 unit="Rials"
                 hint="Commission earned by optometrists or affiliates"

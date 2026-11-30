@@ -81,13 +81,6 @@ export default function IncomeBooks({ data }) {
         </div>
       </div>
       <div className="sa-board-money sa-books-opt-expenses">
-        {/* <MoneyCell
-          to={`${base}optometrist/enquiry`}
-          title="Booking fees"
-          value="NA"
-          unit="Rials"
-          note="NA appointments settled. Optometrist earnings from booking plans."
-        /> */}
         <MoneyCell
           to={`${base}optometrist/memberships-plans`}
           title="Optometrist discounts"
@@ -101,6 +94,13 @@ export default function IncomeBooks({ data }) {
           value={shownMoney(data.optometristCommission)}
           unit="Rials"
           note="Optometrist Take %. Not Vinova earnings."
+        />
+        <MoneyCell
+          to={`${base}optometrist/enquiry`}
+          title="Booking fees"
+          value={shownMoney(data.optometristAppointmentFees)}
+          unit="Rials"
+          note={`${shownCount(data.totalAppointments)} appointments settled. Optometrist earnings from booking plans.`}
         />
         <MoneyCell
           to={`${base}optometrist/withdrawal-request?status=Pending`}
