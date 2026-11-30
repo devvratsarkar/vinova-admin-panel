@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
-import { base, compact } from './format'
+import { base, compact, currencyLabel } from './format'
+import { usePermissions } from '../../commondata/usePermissions'
 
 function shownCount(value) {
   if (value === null || value === undefined || value === '') return 'NA'
@@ -30,6 +31,8 @@ function MoneyCell({ to, title, value, unit, note }) {
 export default function IncomeBooks({ data }) {
   const { search } = useLocation()
   const lang = new URLSearchParams(search).get('lang')
+  const { country } = usePermissions()
+  const cur = currencyLabel(country)
   const orders = (params = {}) => {
     const query = new URLSearchParams({ ...(lang ? { lang } : {}), ...params })
     return `${base}orders?${query}`
@@ -48,29 +51,29 @@ export default function IncomeBooks({ data }) {
           to={orders()}
           title="Product sales"
           value={shownMoney(data.sales)}
-          unit="Rials"
+          unit={cur}
           note="Glasses, lenses, and accessories, after coupons."
         />
         <MoneyCell
           to={`${base}optometrist/memberships-plans`}
           title="Plan fees"
           value={shownMoney(data.membership)}
-          unit="Rials"
+          unit={cur}
           note="What optometrists pay for their plan."
         />
         <MoneyCell
           to={`${base}optometrist/memberships-plans`}
           title="Platform fee"
           value={shownMoney(data.platformFee)}
-          unit="Rials"
+          unit={cur}
           note="Vinova’s share of optometrist orders."
         />
         <MoneyCell
           to={`${base}optometrist/enquiry`}
           title="Booking fees"
           value={shownMoney(data.optometristAppointmentFees)}
-          unit="Rials"
-          note={`${shownCount(data.totalAppointments)} bookings · ${shownMoney(data.optometristAppointmentFees)} Rials in appointment fees.`}
+          unit={cur}
+          note={`${shownCount(data.totalAppointments)} bookings · ${shownMoney(data.optometristAppointmentFees)} ${cur} in appointment fees.`}
         />
       </div>
       {/* Optometrist expenses */}
@@ -85,21 +88,21 @@ export default function IncomeBooks({ data }) {
           to={`${base}optometrist/memberships-plans`}
           title="Optometrist discounts"
           value={shownMoney(data.optometristDiscount)}
-          unit="Rials"
+          unit={cur}
           note={`${shownCount(data.optometristDiscountUses)} times optometrist coupons applied. Give %. Not earnings.`}
         />
         <MoneyCell
           to={`${base}optometrist/memberships-plans`}
           title="Optometrist commission"
           value={shownMoney(data.optometristCommission)}
-          unit="Rials"
+          unit={cur}
           note="Optometrist Take %. Not Vinova earnings."
         />
         <MoneyCell
           to={`${base}optometrist/enquiry`}
           title="Booking fees"
           value={shownMoney(data.optometristAppointmentFees)}
-          unit="Rials"
+          unit={cur}
           note={`${shownCount(data.totalAppointments)} appointments settled. Optometrist earnings from booking plans.`}
         />
         <MoneyCell
@@ -107,7 +110,7 @@ export default function IncomeBooks({ data }) {
           title="Optometrist withdrawal requests"
           value={shownCount(data.optometristWithdrawalCount)}
           unit="requests"
-          note={`${shownMoney(data.optometristWithdrawals)} Rials optometrists asked to be paid`}
+          note={`${shownMoney(data.optometristWithdrawals)} ${cur} optometrists asked to be paid`}
         />
       </div>
 
@@ -123,7 +126,7 @@ export default function IncomeBooks({ data }) {
           to={`${base}coupons`}
           title="Coupon discounts"
           value={shownMoney(data.couponDiscount)}
-          unit="Rials"
+          unit={cur}
           note={`${shownCount(data.discountCount)} times store coupons applied. Not earnings.`}
         />
         <MoneyCell
@@ -131,20 +134,20 @@ export default function IncomeBooks({ data }) {
           title="Order payment refund"
           value={shownCount(data.refundCount)}
           unit="refunds"
-          note={`${shownMoney(data.refunds)} Rials refunded on orders.`}
+          note={`${shownMoney(data.refunds)} ${cur} refunded on orders.`}
         />
         <MoneyCell
           to={`${base}affiliate/coupon-request`}
           title="Affiliate discounts"
           value={shownMoney(data.affiliateDiscount)}
-          unit="Rials"
+          unit={cur}
           note={`${shownCount(data.affiliateDiscountUses)} times affiliate coupons applied. Give %. Not earnings.`}
         />
         <MoneyCell
           to={`${base}affiliate/withdrawal-request`}
           title="Affiliate commission"
           value={shownMoney(data.affiliateCommission)}
-          unit="Rials"
+          unit={cur}
           note="Affiliate Take %. Not Vinova earnings."
         />
         <MoneyCell
@@ -152,7 +155,7 @@ export default function IncomeBooks({ data }) {
           title="Affiliate withdrawals waiting"
           value={shownCount(data.withdrawalCount)}
           unit="requests"
-          note={`${shownMoney(data.attention?.withdrawals)} Rials affiliates asked to be paid`}
+          note={`${shownMoney(data.attention?.withdrawals)} ${cur} affiliates asked to be paid`}
         />
       </div>
     </>

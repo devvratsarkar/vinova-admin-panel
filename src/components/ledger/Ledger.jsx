@@ -9,7 +9,8 @@ import DashboardHeader from '../dashboard/DashboardHeader'
 import IncomeBooks from '../dashboard/IncomeBooks'
 import LedgerChart from './LedgerChart'
 import { Kpi } from '../dashboard/KpiRow'
-import { compact } from '../dashboard/format'
+import { compact, currencyLabel } from '../dashboard/format'
+import { usePermissions } from '../../commondata/usePermissions'
 import '../dashboard/dashboard.css'
 
 function localToday() {
@@ -27,6 +28,8 @@ function rangeError(from, to, today) {
 }
 
 export default function Ledger() {
+  const { country } = usePermissions()
+  const cur = currencyLabel(country)
   const [period, setPeriod] = useState('year')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
@@ -72,7 +75,7 @@ export default function Ledger() {
                 icon={<IoWalletOutline size={18} />}
                 label="Earnings"
                 value={compact(data.earnings)}
-                unit="Rials"
+                unit={cur}
                 trend={data.earningsTrend}
                 hint="Money Vinova keeps"
               />
@@ -83,7 +86,7 @@ export default function Ledger() {
                 label="Total paid expenses"
                 value={compact(data.totalExpenses)}
                 trend={data.expensesTrend}
-                unit="Rials"
+                unit={cur}
                 hint="Commissions, withdrawals, refunds, and discounts"
               />
             </Col>
@@ -92,7 +95,7 @@ export default function Ledger() {
                 icon={<IoCashOutline size={18} />}
                 label="commissions"
                 value={compact(data.pendingCommissions)}
-                unit="Rials"
+                unit={cur}
                 hint="Commission earned by optometrists or affiliates"
               />
             </Col>
@@ -101,7 +104,7 @@ export default function Ledger() {
                 icon={<IoTimeOutline size={18} />}
                 label="Pending withdrawals"
                 value={compact(data.pendingExpenses)}
-                unit="Rials"
+                unit={cur}
                 hint="Withdrawal requests awaiting payout"
               />
             </Col>

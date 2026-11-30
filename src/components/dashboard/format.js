@@ -1,5 +1,10 @@
 export const base = import.meta.env.BASE_URL || '/'
 
+const COUNTRY_CURRENCY = { AE: 'AED', IR: 'Rials', GB: 'GBP' }
+export function currencyLabel(country) {
+  return COUNTRY_CURRENCY[country] || 'Rials'
+}
+
 export function compact(amount) {
   const abs = Math.abs(Number(amount) || 0)
   // if (abs >= 1e9) return `${(abs / 1e9).toFixed(2).replace(/\.00$/, '')}B`
