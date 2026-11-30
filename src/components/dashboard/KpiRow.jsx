@@ -2,7 +2,8 @@ import { Col, Row } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import { IoWalletOutline, IoReceiptOutline, IoPeopleOutline, IoTrendingUpOutline, IoTrendingDownOutline } from 'react-icons/io5'
 import { FaUserMd } from 'react-icons/fa'
-import { base, compact } from './format'
+import { base, compact, currencyLabel } from './format'
+import { usePermissions } from '../../commondata/usePermissions'
 
 function Trend({ text, featured }) {
   const down = String(text).trim().startsWith('-')
@@ -54,6 +55,8 @@ export function Kpi({ featured, icon, label, value, unit, trend, hint, to }) {
 }
 
 export default function KpiRow({ data }) {
+  const { country } = usePermissions()
+  const cur = currencyLabel(country)
   return (
     <Row className="g-3 mb-3">
       <Col xs={12} md={6} xl={3}>
@@ -62,7 +65,7 @@ export default function KpiRow({ data }) {
           icon={<IoWalletOutline size={18} />}
           label="Earnings"
           value={compact(data.earnings)}
-          unit="Rials"
+          unit={cur}
           trend={data.earningsTrend}
           hint="Money Vinova keeps"
           to={`${base}ledger`}

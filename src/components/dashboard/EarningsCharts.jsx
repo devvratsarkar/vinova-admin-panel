@@ -2,9 +2,12 @@ import { useMemo } from 'react'
 import { Col, Row } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import Chart from 'react-apexcharts'
-import { axisMoney, base, compact } from './format'
+import { axisMoney, base, compact, currencyLabel } from './format'
+import { usePermissions } from '../../commondata/usePermissions'
 
 export default function EarningsCharts({ data, period }) {
+  const { country } = usePermissions()
+  const cur = currencyLabel(country)
   const chartOptions = useMemo(() => ({
     chart: {
       toolbar: { show: false },
@@ -35,7 +38,7 @@ export default function EarningsCharts({ data, period }) {
     },
     legend: { show: false },
     tooltip: {
-      y: { formatter: (value) => `${Number(value).toLocaleString('en-US')} Rials` },
+      y: { formatter: (value) => `${Number(value).toLocaleString('en-US')} ${cur}` },
     },
   }), [data.labels])
 
@@ -94,7 +97,7 @@ export default function EarningsCharts({ data, period }) {
           <div className="sa-foot-stats">
             <div>
               <span>Avg. order value</span>
-              <strong>{compact(data.aov)} Rials</strong>
+              <strong>{compact(data.aov)} {cur}</strong>
             </div>
             <div>
               <span>Bought</span>

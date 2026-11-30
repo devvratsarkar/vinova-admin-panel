@@ -1,7 +1,10 @@
 import { Col, Row } from 'react-bootstrap'
-import { compact } from './format'
+import { compact, currencyLabel } from './format'
+import { usePermissions } from '../../commondata/usePermissions'
 
 export default function SnapshotRow({ data }) {
+  const { country } = usePermissions()
+  const cur = currencyLabel(country)
   return (
     <Row className="g-3 mb-3">
       <Col xl={6}>
@@ -20,7 +23,7 @@ export default function SnapshotRow({ data }) {
                   <span>{item.share}%</span>
                 </div>
                 <div className="sa-track"><i style={{ width: `${item.share}%` }} /></div>
-                <small>{compact(item.amount)} Rials</small>
+                <small>{compact(item.amount)} {cur}</small>
               </div>
             ))}
           </div>
@@ -32,7 +35,7 @@ export default function SnapshotRow({ data }) {
             <div className="sa-section-head">
               <div>
                 <h2>Storefronts</h2>
-                <p>Earnings split, shown in Rials</p>
+                <p>Earnings split, shown in {cur}</p>
               </div>
             </div>
             {data.storefronts.map((item) => (
@@ -44,7 +47,7 @@ export default function SnapshotRow({ data }) {
                     <span>{item.share}%</span>
                   </div>
                   <div className="sa-track"><i style={{ width: `${item.share}%` }} /></div>
-                  <small>{compact(item.amount)} Rials · {(Array.isArray(item.orders) ? item.orders.length : Number(item.orders) || 0).toLocaleString('en-US')} orders</small>
+                  <small>{compact(item.amount)} {cur} · {(Array.isArray(item.orders) ? item.orders.length : Number(item.orders) || 0).toLocaleString('en-US')} orders</small>
                 </div>
               </div>
             ))}

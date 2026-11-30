@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom'
-import { base, compact, share } from './format'
+import { base, compact, share, currencyLabel } from './format'
+import { usePermissions } from '../../commondata/usePermissions'
 
 export default function EarningsMix({ data }) {
+  const { country } = usePermissions()
+  const cur = currencyLabel(country)
   const parts = [
     {
       label: 'Product sales',
@@ -32,7 +35,7 @@ export default function EarningsMix({ data }) {
         <div className="sa-section-head">
           <div>
             <h2>Where earnings come from</h2>
-            <p>These three add up to {compact(data.earnings)} Rials.</p>
+            <p>These three add up to {compact(data.earnings)} {cur}.</p>
           </div>
         </div>
         <div className="sa-mix-bar" aria-hidden>
@@ -49,7 +52,7 @@ export default function EarningsMix({ data }) {
               {part.label}
               <em>{share(part.amount, data.earnings)}</em>
             </span>
-            <strong>{compact(part.amount)} Rials</strong>
+            <strong>{compact(part.amount)} {cur}</strong>
             <span>{part.note}</span>
           </Link>
         ))}
