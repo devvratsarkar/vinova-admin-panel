@@ -1242,6 +1242,16 @@ export const OptometristProfileValidation = Yup.object().shape({
   email: Yup.string().email("Enter a valid email address").required("Email is required"),
   phone_number: Yup.string().required("Phone number is required"),
   state: Yup.string().required("State is required"),
+  lat: Yup.number()
+    .transform((value, original) => (original === "" || original === undefined ? undefined : value))
+    .typeError("Enter a valid latitude")
+    .min(-90, "Latitude must be between -90 and 90")
+    .max(90, "Latitude must be between -90 and 90"),
+  lng: Yup.number()
+    .transform((value, original) => (original === "" || original === undefined ? undefined : value))
+    .typeError("Enter a valid longitude")
+    .min(-180, "Longitude must be between -180 and 180")
+    .max(180, "Longitude must be between -180 and 180"),
 });
 
 const optionalNumber = (message, min = 0) =>

@@ -196,6 +196,8 @@ export default function Profile() {
     email: profile.email || '',
     phone_number: localIranPhone(profile.phone_number),
     state: resolvedState,
+    lat: profile.lat || '',
+    lng: profile.lng || '',
     profile_pic: profile.profile_pic || '',
     store_images: asImageList(
       profile.store_images || profile.store_image || profile.store_pic || profile.store_photo
@@ -225,6 +227,8 @@ export default function Profile() {
       formData.append('state', selectedState?.name || vals.state || '')
       formData.append('state_code', selectedState?.isoCode || vals.state || '')
       formData.append('address', vals.address?.trim() || '')
+      if (vals.lat) formData.append('lat', vals.lat)
+      if (vals.lng) formData.append('lng', vals.lng)
       formData.append('about', vals.about?.trim() || '')
       formData.append('qualification', vals.credentials?.trim() || '')
 
@@ -591,7 +595,7 @@ export default function Profile() {
                 <FieldError error={errors.store_images} touched={touched.store_images} />
               </Form.Group>
             </Row>
-            <Form.Group>
+            <Form.Group className="mb-3">
               <Form.Label>Clinic address</Form.Label>
               <Form.Control
                 as="textarea"
@@ -604,6 +608,38 @@ export default function Profile() {
               />
               <FieldError error={errors.address} touched={touched.address} />
             </Form.Group>
+            <Row>
+              <Form.Group as={Col} md={6}>
+                <Form.Label>Latitude</Form.Label>
+                <Form.Control
+                  type="number"
+                  name="lat"
+                  placeholder="e.g. 37.5526"
+                  step="any"
+                  min={-90}
+                  max={90}
+                  value={values.lat}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                />
+                <FieldError error={errors.lat} touched={touched.lat} />
+              </Form.Group>
+              <Form.Group as={Col} md={6}>
+                <Form.Label>Longitude</Form.Label>
+                <Form.Control
+                  type="number"
+                  name="lng"
+                  placeholder="e.g. 45.0760"
+                  step="any"
+                  min={-180}
+                  max={180}
+                  value={values.lng}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                />
+                <FieldError error={errors.lng} touched={touched.lng} />
+              </Form.Group>
+            </Row>
           </Card.Body>
         </Card>
 

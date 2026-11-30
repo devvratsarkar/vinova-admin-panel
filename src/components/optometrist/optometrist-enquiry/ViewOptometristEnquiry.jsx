@@ -247,6 +247,8 @@ export default function ViewOptometristEnquiry() {
                             {/* <Col sm={6}><InfoItem label="State code" value={text(item.state_code)} /></Col> */}
                             {/* <Col sm={6}><InfoItem label="Currency" value={text(item.currency_code)} /></Col> */}
                             <Col sm={12}><InfoItem label="Address" value={text(item.address)} /></Col>
+                            <Col sm={6}><InfoItem label="Latitude" value={text(item.lat)} /></Col>
+                            <Col sm={6}><InfoItem label="Longitude" value={text(item.lng)} /></Col>
                         </Row>
                     </SectionCard>
                 </Col>
