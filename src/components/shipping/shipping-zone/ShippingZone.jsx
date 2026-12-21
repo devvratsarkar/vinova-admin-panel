@@ -18,9 +18,9 @@ export default function ShippingZone() {
   const role = localStorage.getItem("role")
   const permissions = JSON.parse(localStorage.getItem("permissions"))
 
-  // const showAddZone = hasPermission(role, permissions, "ShippingZone", "add")
-  // const showEditZone = hasPermission(role, permissions, "ShippingZone", "edit")
-  // const showDeleteZone = hasPermission(role, permissions, "ShippingZone", "delete")
+  const showAddZone = hasPermission(role, permissions, "ShippingZone", "add")
+  const showEditZone = hasPermission(role, permissions, "ShippingZone", "edit")
+  const showDeleteZone = hasPermission(role, permissions, "ShippingZone", "delete")
   return (
     <>
       <PageHeader titles="Shipping Zone" active="Shipping-Zone" items={["Home"]} links={["/dashboard"]} />
