@@ -225,6 +225,7 @@ export default function CareerPageForm({ lang }) {
                                         errors={errors}
                                         handleBlur={handleBlur}
                                         readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                                     />
                                 </Row>
                                 <Row className="mt-5">

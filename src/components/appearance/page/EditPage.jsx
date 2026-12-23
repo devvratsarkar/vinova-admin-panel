@@ -207,6 +207,7 @@ export default function EditPage() {
                     handleBlur={handleBlur}
                     touched={touched}
                     readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                   />
                 </Row>
                 <Row className="mt-5">

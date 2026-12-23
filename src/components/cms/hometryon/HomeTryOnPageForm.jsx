@@ -560,6 +560,7 @@ export default function HomeTryOnPageForm({ lang }) {
                                         errors={errors}
                                         handleBlur={handleBlur}
                                         readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                                     />
                                 </Row>
 

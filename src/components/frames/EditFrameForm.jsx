@@ -708,6 +708,7 @@ export default function EditFrameForm({ lang }) {
                     handleBlur={handleBlur}
                     touched={touched}
                     readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                   />
                 </Row>
                 <Row className="justify-content-center mt-3">

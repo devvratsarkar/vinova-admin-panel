@@ -296,6 +296,7 @@ export default function EditAccessoriesForm({ lang }) {
                                             handleBlur={handleBlur}
                                             touched={touched}
                                             readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                                         />
                                     </Col>
                                 </Row>

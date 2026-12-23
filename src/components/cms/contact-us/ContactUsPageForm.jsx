@@ -233,6 +233,7 @@ export default function ContactUsPageForm({ lang }) {
                                         errors={errors}
                                         handleBlur={handleBlur}
                                         readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                                     />
                                 </Row>
 

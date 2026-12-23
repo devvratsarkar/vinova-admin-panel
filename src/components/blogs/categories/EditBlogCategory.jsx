@@ -281,6 +281,7 @@ export default function EditBlogCategory() {
                                     handleBlur={handleBlur}
                                     touched={touched}
                                     readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                                 />
                             </Row>
                             <Row className="mt-4">

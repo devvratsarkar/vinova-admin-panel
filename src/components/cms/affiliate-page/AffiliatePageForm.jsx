@@ -659,6 +659,7 @@ export default function AffiliatePageForm({ lang }) {
                                         errors={errors}
                                         handleBlur={handleBlur}
                                         readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                                     />
                                 </Row>
 

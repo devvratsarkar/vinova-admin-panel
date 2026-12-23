@@ -233,6 +233,7 @@ export default function EditPolicy() {
                     handleBlur={handleBlur}
                     touched={touched}
                     readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                   />
                 </Row>
                 <Row className='justify-content-center mt-3'>

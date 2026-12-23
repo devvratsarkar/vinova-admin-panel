@@ -952,6 +952,7 @@ export default function GlobalSetting() {
                                         handleBlur={handleBlur}
                                         touched={touched}
                                         readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                                     />
                                 </Row>
                                 <Row>

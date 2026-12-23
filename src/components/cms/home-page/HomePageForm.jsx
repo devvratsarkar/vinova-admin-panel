@@ -1095,6 +1095,7 @@ export default function HomePageForm({ lang }) {
                     errors={errors}
                     handleBlur={handleBlur}
                     readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                 />
 
                 <Row className="justify-content-center mt-4">

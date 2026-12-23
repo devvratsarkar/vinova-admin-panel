@@ -551,6 +551,7 @@ export default function AddNewCategoryForm({ lang }) {
                     handleBlur={handleBlur}
                     touched={touched}
                     readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                   />
                 </Row>
                 <Row className="mt-4">

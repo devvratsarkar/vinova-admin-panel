@@ -267,6 +267,7 @@ export default function AddBrandForm({ lang }) {
                     handleBlur={handleBlur}
                     touched={touched}
                     readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                   />
                 </Row>
 

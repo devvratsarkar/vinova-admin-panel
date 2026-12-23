@@ -458,6 +458,7 @@ export default function BecomeAnOptometrist() {
                                         errors={errors}
                                         handleBlur={handleBlur}
                                         readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                                     />
                                 </Row>
 

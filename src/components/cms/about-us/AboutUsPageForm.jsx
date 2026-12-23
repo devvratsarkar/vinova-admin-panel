@@ -806,6 +806,7 @@ export default function AboutUsPageForm({ lang }) {
                                         errors={errors}
                                         handleBlur={handleBlur}
                                         readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                                     />
                                 </Row>
 

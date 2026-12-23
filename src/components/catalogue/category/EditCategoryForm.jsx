@@ -586,6 +586,7 @@ export default function EditCategoryForm({ lang }) {
                       handleBlur={handleBlur}
                       touched={touched}
                       readOnlyStatus={false}
+                    setFieldValue={setFieldValue}
                     />
                   </Row>
                   <Row className="mt-4">
