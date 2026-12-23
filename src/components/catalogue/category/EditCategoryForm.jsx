@@ -296,6 +296,7 @@ export default function EditCategoryForm({ lang }) {
                         onChange={handleCategoryNameChange}
                         onBlur={handleBlur}
                         value={values.category_name}
+                        readOnly={!!categoryData?.is_disabled}
                       />
                       {errors.category_name && touched.category_name ? (
                         <p className={`error`}>{errors.category_name}</p>
@@ -312,6 +313,7 @@ export default function EditCategoryForm({ lang }) {
                           onChange={handleChange}
                           onBlur={handleBlur}
                           value={values.slug}
+                          readOnly={!!categoryData?.is_disabled}
                         />
                         {errors.slug && touched.slug ? <p className={`error`}>{errors.slug}</p> : null}
                       </Form.Group>
@@ -340,7 +342,7 @@ export default function EditCategoryForm({ lang }) {
                         <Form.Label>
                           Status <span className="text-danger">*</span>
                         </Form.Label>
-                        <Form.Select name="status" value={values.status} onChange={handleChange} onBlur={handleBlur}>
+                        <Form.Select name="status" value={values.status} onChange={handleChange} onBlur={handleBlur} disabled={!!categoryData?.is_disabled}>
                           <option value={true}>Active</option>
                           <option value={false}>Inactive</option>
                         </Form.Select>
