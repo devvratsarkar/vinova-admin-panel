@@ -11,6 +11,8 @@ import {
 } from "../../../redux/features/inventory";
 import Loader from "../../../layouts/layoutcomponents/loader";
 import toast from "react-hot-toast";
+import Error from "../../../layouts/layoutcomponents/Error";
+import "../../inventory-with-variant/inventory.css";
 
 export default function EditInventoryWithoutVariant() {
   const navigate = useNavigate();
@@ -145,123 +147,81 @@ export default function EditInventoryWithoutVariant() {
   return (
     <>
       <PageHeader
-        titles="Stocks-Inventory"
+        titles="Inventory"
         active={["Edit Inventory"]}
         items={["Home", "Inventory Without Variant List"]}
         links={["/dashboard", "/stocks/inventory-without-variant"]}
       />
-      <Row>
-        <Col>
-          <Card>
-            <Card.Body className="p-4">
-              {(isLoading || loading || isFetching) && <Loader />}
+      {(isLoading || loading || isFetching) && <Loader />}
+      <div className="inv-hero">
+        <div>
+          <h4>Edit inventory{singleData?.sku && <span className="inv-pill">{singleData.sku}</span>}</h4>
+          <small>Changing the selling price updates the discount, and changing the discount updates the selling price.</small>
+        </div>
+      </div>
+      <Form onSubmit={handleSubmit}>
+        <div className="inv-card">
+          <div className="inv-card-head"><h5>Stock</h5></div>
+          <div className="inv-card-body">
+            <div className="inv-form-grid">
+              <div className="inv-field">
+                <label>SKU <span className="required_icon">*</span></label>
+                <Form.Control type="text" name="sku" onChange={handleChange} onBlur={handleBlur} value={values.sku} />
+                {errors.sku && touched.sku && <p className="inv-error">{errors.sku}</p>}
+              </div>
+              <div className="inv-field">
+                <label>Stock quantity <span className="required_icon">*</span></label>
+                <Form.Control type="text" name="stock_quantity" onChange={handleChange} onBlur={handleBlur} value={values.stock_quantity} />
+                {errors.stock_quantity && touched.stock_quantity && <p className="inv-error">{errors.stock_quantity}</p>}
+              </div>
+              <div className="inv-field">
+                <label>Availability</label>
+                <div className={`inv-switch ${values.isOutOfStock ? "on" : ""}`}>
+                  <Form.Check
+                    type="switch"
+                    id="isOutOfStock"
+                    name="isOutOfStock"
+                    label={values.isOutOfStock ? "Marked out of stock" : "Available for sale"}
+                    onChange={(e) => setFieldValue("isOutOfStock", e.target.checked)}
+                    onBlur={handleBlur}
+                    checked={values.isOutOfStock}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-              <Form onSubmit={handleSubmit}>
-                <Row className="mb-4">
-                  <Form.Group as={Col} md="6">
-                    <Form.Label>
-                      SKU <span className="required_icon">*</span>
-                    </Form.Label>
-                    <Form.Control
-                      type="text"
-                      name="sku"
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      value={values.sku}
-                    />
-                    {errors.sku && touched.sku && (
-                      <p className="error">{errors.sku}</p>
-                    )}
-                  </Form.Group>
+        <div className="inv-card">
+          <div className="inv-card-head"><h5>Pricing</h5></div>
+          <div className="inv-card-body">
+            <div className="inv-form-grid">
+              <div className="inv-field">
+                <label>MRP ($)</label>
+                <Form.Control type="text" name="mrp" onChange={handleChange} onBlur={handleBlur} value={values.mrp} />
+                {errors.mrp && touched.mrp && <p className="inv-error">{errors.mrp}</p>}
+              </div>
+              <div className="inv-field">
+                <label>Selling / offer price ($)</label>
+                <Form.Control type="text" name="selling_price" onChange={handleOfferPriceChange} onBlur={handleBlur} value={values.selling_price} />
+                {errors.selling_price && touched.selling_price && <p className="inv-error">{errors.selling_price}</p>}
+                <div className="inv-hint">Cannot be higher than MRP.</div>
+              </div>
+              <div className="inv-field">
+                <label>Discount (%)</label>
+                <Form.Control type="text" name="discount_percent" onChange={handleDiscountChange} onBlur={handleBlur} value={values.discount_percent} />
+                {errors.discount_percent && touched.discount_percent && <p className="inv-error">{errors.discount_percent}</p>}
+                <div className="inv-hint">Maximum 100.</div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-                  <Form.Group as={Col} md="6">
-                    <Form.Label>
-                      Stock Quantity <span className="required_icon">*</span>
-                    </Form.Label>
-                    <Form.Control
-                      type="text"
-                      name="stock_quantity"
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      value={values.stock_quantity}
-                    />
-                    {errors.stock_quantity && touched.stock_quantity && (
-                      <p className="error">{errors.stock_quantity}</p>
-                    )}
-                  </Form.Group>
-                </Row>
-
-                <Row className="mb-4">
-                  <Form.Group as={Col} md="4">
-                    <Form.Label>MRP($)</Form.Label>
-                    <Form.Control
-                      type="text"
-                      name="mrp"
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      value={values.mrp}
-                    />
-                    {errors.mrp && touched.mrp && (
-                      <p className="error">{errors.mrp}</p>
-                    )}
-                  </Form.Group>
-
-                  <Form.Group as={Col} md="4">
-                    <Form.Label>Selling Price / Offer Price($)</Form.Label>
-                    <Form.Control
-                      type="text"
-                      name="selling_price"
-                      onChange={handleOfferPriceChange}
-                      onBlur={handleBlur}
-                      value={values.selling_price}
-                    />
-                    {errors.selling_price && touched.selling_price && (
-                      <p className="error">{errors.selling_price}</p>
-                    )}
-                  </Form.Group>
-
-                  <Form.Group as={Col} md="4">
-                    <Form.Label>Discount Percentage</Form.Label>
-                    <Form.Control
-                      type="text"
-                      name="discount_percent"
-                      onChange={handleDiscountChange}
-                      onBlur={handleBlur}
-                      value={values.discount_percent}
-                    />
-                    {errors.discount_percent && touched.discount_percent && (
-                      <p className="error">{errors.discount_percent}</p>
-                    )}
-                  </Form.Group>
-                </Row>
-
-                <Row>
-                  <Col md={6}>
-                    <Form.Group controlId="isOutOfStock">
-                      <Form.Check
-                        type="checkbox"
-                        label="Out Of Stock"
-                        name="isOutOfStock"
-                        onChange={(e) =>
-                          setFieldValue("isOutOfStock", e.target.checked)
-                        }
-                        onBlur={handleBlur}
-                        checked={values.isOutOfStock}
-                      />
-                    </Form.Group>
-                  </Col>
-                </Row>
-
-                <Row>
-                  <Button type="submit" className="btn-primary mx-auto w-auto">
-                    Update
-                  </Button>
-                </Row>
-              </Form>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
+        <div className="inv-actions">
+          <Button type="button" variant="light" onClick={() => navigate(-1)}>Cancel</Button>
+          <Button type="submit" variant="primary">Update inventory</Button>
+        </div>
+      </Form>
     </>
   );
 }

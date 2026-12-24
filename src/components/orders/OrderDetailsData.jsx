@@ -1,13 +1,55 @@
 import React from 'react';
-import { Button, Card, Col, Row, Table } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import { MdShoppingCart } from "react-icons/md";
-import TooltipComponent from '../../commondata/TooltipComponent';
+import moment from 'moment';
+import './OrderDetails.css';
 import { useGetAllOrdersQuery, useGetSingleOrderQuery, useMarkAsPaidMutation } from '../../redux/features/ordersAPIEndPoint';
 import { useParams } from 'react-router-dom';
 import Loader from '../../layouts/layoutcomponents/loader';
 import { isPrescriptionPending, PrescriptionDetailCard, PrescriptionLaterChip, PrescriptionPendingBanner } from './PrescriptionLaterStatus';
 
-export default function OrderDetailsData({ formik, singleOrder, showOrderEdit }) {
+export const ORDER_STATUS = {
+    pending: { label: "Order Placed", tone: "info" },
+    accepted: { label: "Order Accepted", tone: "info" },
+    processed: { label: "Order Processed", tone: "info" },
+    packed: { label: "Order Packed", tone: "info" },
+    dispatched: { label: "Order Dispatched", tone: "warning" },
+    delivered: { label: "Order Delivered", tone: "success" },
+    rejected: { label: "Rejected", tone: "danger" },
+    hold: { label: "On Hold", tone: "warning" },
+    cancelled: { label: "Cancelled", tone: "danger" },
+};
+
+export const paymentTone = (status) => {
+    const value = String(status || "").toLowerCase();
+    if (value === "paid" || value === "success") return "success";
+    if (value === "unpaid") return "warning";
+    if (value === "pending" || value === "failed") return "danger";
+    return "neutral";
+};
+
+export const statusInfo = (status) => ORDER_STATUS[String(status || "").toLowerCase()] || { label: status || "—", tone: "neutral" };
+
+function ManualPrescription({ manual }) {
+    const rx = manual?.prescription;
+    const pd = manual?.pupillary_distance;
+    return (
+        <>
+            <div className="od-rx-grid">
+                <div className="row-r row-h"><span>Rx</span><span>SPH</span><span>CYL</span><span>AXIS</span></div>
+                <div className="row-r"><b>O.D</b><span>{rx?.right_eye_od?.sph ?? "—"}</span><span>{rx?.right_eye_od?.cyl ?? "—"}</span><span>{rx?.right_eye_od?.axis ?? "—"}</span></div>
+                <div className="row-r"><b>O.S</b><span>{rx?.left_eye_os?.sph ?? "—"}</span><span>{rx?.left_eye_os?.cyl ?? "—"}</span><span>{rx?.left_eye_os?.axis ?? "—"}</span></div>
+            </div>
+            <div className="od-rx-extra">
+                {rx?.add ? <span><b>ADD</b> {rx.add}</span> : null}
+                {pd?.values?.pd_value_1 ? <span><b>PD 1</b> {pd.values.pd_value_1}</span> : null}
+                {pd?.number_of_values === "2" && pd?.values?.pd_value_2 ? <span><b>PD 2</b> {pd.values.pd_value_2}</span> : null}
+            </div>
+        </>
+    );
+}
+
+export default function OrderDetailsData({ singleOrder, showOrderEdit }) {
     const [markAsPaid, { isLoading }] = useMarkAsPaidMutation();
     const { id } = useParams();
     const { refetch } = useGetSingleOrderQuery(id);
@@ -15,76 +57,38 @@ export default function OrderDetailsData({ formik, singleOrder, showOrderEdit })
 
     const currencySymbol = singleOrder?.currency;
     const exchange_rate = singleOrder?.exchange_rate || 1;
+    const items = Array.isArray(singleOrder?.orderItems) ? singleOrder.orderItems : [];
 
-    // Subtotal
-    const subTotalWithoutExchangeRate =
-        Array.isArray(singleOrder?.orderItems)
-            ? singleOrder.orderItems.reduce((acc, item) => acc + (item?.total || 0), 0)
-            : 0;
-
-    const subTotal = subTotalWithoutExchangeRate * exchange_rate;
+    const subTotal = items.reduce((acc, item) => acc + (item?.total || 0), 0) * exchange_rate;
     const shipping_amount = singleOrder?.shipping_amount ?? 0;
-    const tax_amount = (singleOrder?.tax_amount || 0);
+    const tax_amount = singleOrder?.tax_amount || 0;
     const coupon_discount = singleOrder?.coupon_discount ?? 0;
     const total_amount_paid = singleOrder?.total_amount || 0;
     const couponDiscountPercent = subTotal > 0 ? ((coupon_discount / subTotal) * 100).toFixed(2) : 0;
-
     const taxPercent = subTotal > 0 ? ((tax_amount / subTotal) * 100).toFixed(2) : 0;
-    const hasPendingPrescription = Array.isArray(singleOrder?.orderItems)
-        ? singleOrder.orderItems.some((item) => isPrescriptionPending(item))
-        : false;
-    const pendingPrescriptionCount = Array.isArray(singleOrder?.orderItems)
-        ? singleOrder.orderItems.filter((item) => isPrescriptionPending(item)).length
-        : 0;
+    const pendingPrescriptionCount = items.filter((item) => isPrescriptionPending(item)).length;
 
-    const getExtraChargesTooltip = (item) => {
-        const parts = [];
+    const money = (value) => `${currencySymbol ?? ""} ${value}`;
 
-        // LENS
-        if (item?.lens?.name) {
-            const isFree = item?.lens?.isFreeForAll || item?.lens_price === 0;
-            const priceText = isFree ? ("Free") : `${currencySymbol}${item.lens_price * exchange_rate}`;
-            parts.push(`<li><strong>${item.lens.name}</strong>: ${priceText}</li>`);
-        }
-
-        // FILTER + COLOR
+    // itemised extras (lens, coating + colour, thickness) shown as chips under each product
+    const extraLines = (item) => {
+        const lines = [];
+        const price = (value, free) => (free || !value ? "Free" : `${currencySymbol}${value * exchange_rate}`);
+        if (item?.lens?.name) lines.push({ label: item.lens.name, price: price(item.lens_price, item?.lens?.isFreeForAll) });
         if (item?.filter?.name) {
-            let filterText = item.filter.name;
-
-            if (item?.color?.name) {
-                filterText += ` with ${item.color.name} color`;
-            }
-
-            const filterBasePrice = item?.filter?.isFree ? 0 : (item?.filter_price || 0);
-            const colorPrice = item?.color ? (item?.color?.price || 0) : 0;
-            console.log('colorPrice', colorPrice);
-
-            const total = filterBasePrice + colorPrice;
-
-            const priceText = total === 0
-                ? ("Free")
-                : `${currencySymbol}${filterBasePrice * exchange_rate}${colorPrice ? ` + ${currencySymbol}${colorPrice * exchange_rate}` : ""}`;
-
-            parts.push(`<li><strong>${filterText}</strong>: ${priceText}</li>`);
+            const base = item?.filter?.isFree ? 0 : (item?.filter_price || 0);
+            const color = item?.color?.price || 0;
+            const label = item?.color?.name ? `${item.filter.name} · ${item.color.name}` : item.filter.name;
+            lines.push({ label, price: price(base + color, false) });
         }
-
-        // LENS SIZE
-        if (item?.lensSize?.name) {
-            const isFree = item?.lensSize?.isFree || item?.lens_thickness_price === 0;
-            const priceText = isFree ? ("Free") : `${currencySymbol}${item?.lens_thickness_price * exchange_rate}`;
-
-            parts.push(`<li><strong>${item.lensSize.name}</strong>: ${priceText}</li>`);
-        }
-
-        return parts.length
-            ? `<ul class="list-disc text-start ps-4 space-y-1">${parts.join("")}</ul>`
-            : ("No extra charges");
+        if (item?.lensSize?.name) lines.push({ label: item.lensSize.name, price: price(item.lens_thickness_price, item?.lensSize?.isFree) });
+        return lines;
     };
 
     const handleMarkAsPayment = async () => {
         try {
             const res = await markAsPaid({ orderId: singleOrder?._id });
-            if (res?.data?.http_status_code === 200 || res?.data?.http_status_code === 200) {
+            if (res?.data?.http_status_code === 200) {
                 reFetchAll();
                 refetch();
             }
@@ -92,273 +96,104 @@ export default function OrderDetailsData({ formik, singleOrder, showOrderEdit })
             console.log(`error during mark as paid - ${error}`);
         }
     }
+
+    const status = statusInfo(singleOrder?.status);
+    const placedAt = singleOrder?.createdAt ? moment(singleOrder.createdAt) : null;
+
     return (
         <>
             {isLoading && <Loader />}
-            <Card>
-                <Card.Body className="order_details_data">
 
-                    {/* ORDER HEADER */}
-                    <Row className="row_border row_bg gy-3 align-items-center">
-                        <Col xs={12} lg={6}>
-                            <MdShoppingCart className="fs-5" />
-                            <span className='fw-bolder ms-1'>Order Id</span> - {singleOrder?.order_number}
-                        </Col>
-
-                        {showOrderEdit && (
-                            <Col xs={12} lg={6} className="text-lg-end">
-                                Status -
-                                <select
-                                    className="row_border mb-0 p-0 px-1 ms-2"
-                                    name='status'
-                                    value={formik.values.status}
-                                    onChange={formik.handleChange}
-                                    onBlur={formik.handleBlur}
-                                >
-                                    <option value="pending">Order Placed</option>
-                                    <option value="accepted">Order Accepted</option>
-                                    <option value="processed">Order Processed</option>
-                                    <option value="packed">Order Packed</option>
-                                    <option value="dispatched">Order Dispatched</option>
-                                    <option value="delivered">Order Delivered</option>
-                                    <option value="rejected">Rejected</option>
-                                    <option value="hold">Hold</option>
-                                    <option value="cancelled">Cancelled</option>
-                                </select>
-
-                                {formik.errors.status && formik.touched.status && (
-                                    <p className="error">{formik.errors.status}</p>
-                                )}
-                            </Col>
-                        )}
-                    </Row>
-
-                    {/* PAYMENT STATUS */}
-                    <Row className="row_border row_bg mt-3">
-                        <Col xs={6}>
-                            <span className='fw-bolder'>Payment Status</span> -{" "}
-                            <span className="text-green">
-                                {singleOrder?.payment_status === "Pending" ? "Failed" : singleOrder?.payment_status}
-                            </span>
-                        </Col>
-                        <Col xs={6} className='text-end'>
-                            {singleOrder?.payment_status === 'Unpaid' && <Button type="button" onClick={() => handleMarkAsPayment()}>Mark as Paid</Button>}
-                        </Col>
-                    </Row>
-
-                    {hasPendingPrescription && (
-                        <PrescriptionPendingBanner count={pendingPrescriptionCount} />
-                    )}
-
-                    {/* REASON BOX */}
-                    {(formik.values.status === "rejected" || formik.values.status === "hold" || formik.values.status === "cancelled") && (
-                        <Row className="my-3">
-                            <label>Reason For Rejection/Hold/Cancelation</label>
-                            <textarea
-                                className="row_border"
-                                name="remarks"
-                                onChange={formik.handleChange}
-                                onBlur={formik.handleBlur}
-                                value={formik.values.remarks}
-                            ></textarea>
-
-                            {formik.errors.remarks && formik.touched.remarks && (
-                                <p className="error">{formik.errors.remarks}</p>
-                            )}
-                        </Row>
-                    )}
-
-                    {/* TABLE WRAPPER FOR RESPONSIVE SCROLL */}
-                    <div className="table-responsive mt-4">
-                        <Table className="border-bottom align-middle text-nowrap">
-                            <thead>
-                                <tr>
-                                    <th>Product Name</th>
-                                    <th>Image</th>
-                                    <th>Qty</th>
-                                    <th>Price</th>
-                                    <th>Extra Charges</th>
-                                    <th>Total</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                {singleOrder?.orderItems?.map((item, index) => {
-                                    const inventoryPrice = (item?.variant?.selling_price || 0) * exchange_rate;
-                                    const lensPrice = item?.lens?.isFreeForAll ? 0 : (item?.lens_price || 0) * exchange_rate;
-                                    const filterPrice = item?.filter?.isFree ? 0 : (item?.filter_price || 0) * exchange_rate;
-                                    const colorPrice = (item?.color?.price || 0) * exchange_rate;
-                                    const sizePrice = item?.lensSize?.isFree ? 0 : (item?.lens_thickness_price || 0) * exchange_rate;
-
-                                    const extraCharges = lensPrice + filterPrice + colorPrice + sizePrice;
-                                    const totalSingleProductPrice = item?.total * exchange_rate;
-
-                                    return (
-                                        <>
-                                            <tr key={index}>
-                                                <td className="text-break">
-                                                    <div className="d-flex flex-column align-items-start gap-2">
-                                                        <span>{item?.product?.name}</span>
-                                                        {isPrescriptionPending(item) && <PrescriptionLaterChip />}
-                                                    </div>
-                                                </td>
-
-                                                <td>
-                                                    <img
-                                                        src={item?.product?.featured_image}
-                                                        alt={item?.product?.name}
-                                                        className="img-fluid rounded"
-                                                        style={{ width: "70px", height: "70px", objectFit: "contain" }}
-                                                    />
-                                                </td>
-
-                                                <td>{item?.quantity}</td>
-                                                <td>{currencySymbol}{inventoryPrice.toFixed(2)}</td>
-
-                                                <td className="text-break">
-                                                    {currencySymbol}{extraCharges}
-                                                    {/* <TooltipComponent content={getExtraChargesTooltip(item)} /> */}
-                                                    <TooltipComponent content={getExtraChargesTooltip(item)} position="left" />
-                                                </td>
-
-                                                <td>{currencySymbol}{totalSingleProductPrice.toFixed(2)}</td>
-                                            </tr>
-                                            {item?.prescription && (
-                                                <tr>
-                                                    <td colSpan={6} className="prescription-detail-cell">
-                                                        <PrescriptionDetailCard later={isPrescriptionPending(item)}>
-
-                                                        {/* MANUAL PRESCRIPTION */}
-                                                        {item?.prescription?.manual && (
-                                                            <div className="border bg-white px-3 mb-3">
-
-                                                                {/* Table Header */}
-                                                                <div className="row fw-semibold bg-light border-bottom py-2">
-                                                                    <div className="col-3">Rx</div>
-                                                                    <div className="col-3">SPH</div>
-                                                                    <div className="col-3">CYL</div>
-                                                                    <div className="col-3">AXIS</div>
-                                                                </div>
-
-                                                                {/* OD Row */}
-                                                                <div className="row border-bottom py-2">
-                                                                    <div className="col-3 fw-medium">O.D</div>
-                                                                    <div className="col-3">{item?.prescription?.manual?.prescription?.right_eye_od?.sph}</div>
-                                                                    <div className="col-3">{item?.prescription?.manual?.prescription?.right_eye_od?.cyl}</div>
-                                                                    <div className="col-3">{item?.prescription?.manual?.prescription?.right_eye_od?.axis}</div>
-                                                                </div>
-
-                                                                {/* OS Row */}
-                                                                <div className="row border-bottom py-2">
-                                                                    <div className="col-3 fw-medium">O.S</div>
-                                                                    <div className="col-3">{item?.prescription?.manual?.prescription?.left_eye_os?.sph}</div>
-                                                                    <div className="col-3">{item?.prescription?.manual?.prescription?.left_eye_os?.cyl}</div>
-                                                                    <div className="col-3">{item?.prescription?.manual?.prescription?.left_eye_os?.axis}</div>
-                                                                </div>
-
-                                                                {/* ADD */}
-                                                                <div className="row border-bottom py-2">
-                                                                    <div className="col-6 fw-medium">ADD</div>
-                                                                    <div className="col-6 text-end">
-                                                                        {item?.prescription?.manual?.prescription?.add}
-                                                                    </div>
-                                                                </div>
-
-                                                                {/* PD 1 */}
-                                                                <div className="row py-2">
-                                                                    <div className="col-6 fw-medium">PD 1</div>
-                                                                    <div className="col-6 text-end">
-                                                                        {item?.prescription?.manual?.pupillary_distance?.values?.pd_value_1}
-                                                                    </div>
-                                                                </div>
-
-                                                                {/* PD 2 (optional) */}
-                                                                {item?.prescription?.manual?.pupillary_distance?.number_of_values === "2" && (
-                                                                    <div className="row border-top py-2">
-                                                                        <div className="col-6 fw-medium">PD 2</div>
-                                                                        <div className="col-6 text-end">
-                                                                            {item?.prescription?.manual?.pupillary_distance?.values?.pd_value_2}
-                                                                        </div>
-                                                                    </div>
-                                                                )}
-
-                                                            </div>
-                                                        )}
-
-                                                        {/* FILE PRESCRIPTION */}
-                                                        {item?.prescription?.file && (
-                                                            <div className="prescription-file-thumb">
-                                                                <img
-                                                                    src={item?.prescription?.file}
-                                                                    alt="Prescription"
-                                                                />
-                                                                <a
-                                                                    href={item?.prescription?.file}
-                                                                    target="_blank"
-                                                                    rel="noreferrer"
-                                                                >
-                                                                    <i className="bi bi-eye fs-6 text-primary"></i>
-                                                                </a>
-                                                            </div>
-                                                        )}
-                                                        </PrescriptionDetailCard>
-                                                    </td>
-                                                </tr>
-                                            )}
-
-                                        </>
-                                    );
-                                })}
-
-                                {/* SUMMARY ROWS */}
-                                <tr>
-                                    <td>Subtotal</td>
-                                    <td colSpan="5" className="text-end">
-                                        {currencySymbol} {subTotal.toFixed(2)}
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td>Shipping Charges</td>
-                                    <td colSpan="5" className="text-end">
-                                        +{currencySymbol} {shipping_amount}
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td>
-                                        Coupon Discount{' '}
-                                        {(singleOrder?.coupon_code || couponDiscountPercent != null) ? (
-                                            <span className="text-muted fw-normal">
-                                                ({[singleOrder?.coupon_code, couponDiscountPercent != null ? `${couponDiscountPercent}%` : null].filter(Boolean).join(', ')})
-                                            </span>
-                                        ) : null}
-                                    </td>
-                                    <td colSpan="5" className="text-end">
-                                        -{currencySymbol} {coupon_discount}
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td>Tax <span className="text-muted fw-normal">({taxPercent}%)</span></td>
-                                    <td colSpan="5" className="text-end">
-                                        +{currencySymbol} {tax_amount}
-                                    </td>
-                                </tr>
-
-                                <tr className="border-top fw-bold">
-                                    <td>Gross Total</td>
-                                    <td colSpan="5" className="text-end">
-                                        {currencySymbol} {total_amount_paid}
-                                    </td>
-                                </tr>
-
-                            </tbody>
-                        </Table>
+            {/* SUMMARY */}
+            <div className="od-card od-hero">
+                <div className="od-hero-main">
+                    <h2><MdShoppingCart className="me-2" />Order #{singleOrder?.order_number}</h2>
+                    <div className="od-hero-sub">
+                        {placedAt?.isValid() && <span>Placed on {placedAt.format("DD MMM YYYY, hh:mm A")}</span>}
+                        {singleOrder?.transaction_id && <span>Txn: {singleOrder.transaction_id}</span>}
                     </div>
+                    <div className="od-hero-badges">
+                        <span className={`od-badge od-badge--${status.tone}`}>{status.label}</span>
+                        <span className={`od-badge od-badge--${paymentTone(singleOrder?.payment_status)}`}>
+                            {singleOrder?.payment_status === "Pending" ? "Payment Failed" : `Payment ${singleOrder?.payment_status ?? "—"}`}
+                        </span>
+                        {showOrderEdit && singleOrder?.payment_status === 'Unpaid' && (
+                            <Button type="button" size="sm" variant="success" className="text-white" onClick={handleMarkAsPayment}>Mark as Paid</Button>
+                        )}
+                    </div>
+                </div>
+                <div className="od-hero-stats">
+                    <div className="od-stat"><small>Items</small><strong>{items.length}</strong></div>
+                    <div className="od-stat"><small>Total</small><strong>{money(total_amount_paid)}</strong></div>
+                </div>
+            </div>
 
-                </Card.Body>
-            </Card>
+            {pendingPrescriptionCount > 0 && <PrescriptionPendingBanner count={pendingPrescriptionCount} />}
+
+            {/* ITEMS */}
+            <div className="od-card">
+                <div className="od-card-head"><h3>Items <span className="od-count">{items.length}</span></h3></div>
+                {items.length === 0 && <div className="od-card-body text-muted">No items in this order.</div>}
+                {items.map((item, index) => {
+                    const unit = (item?.variant?.selling_price || 0) * exchange_rate;
+                    const lineTotal = (item?.total || 0) * exchange_rate;
+                    const extras = extraLines(item);
+                    return (
+                        <div className="od-item" key={item?._id || index} style={{ flexWrap: "wrap" }}>
+                            <div className="od-item-img">
+                                {item?.product?.featured_image && <img src={item.product.featured_image} alt={item?.product?.name} />}
+                            </div>
+                            <div className="od-item-info">
+                                <div className="od-item-name">{item?.product?.name}</div>
+                                <div className="od-item-meta">Qty {item?.quantity} × {currencySymbol}{unit.toFixed(2)}</div>
+                                {isPrescriptionPending(item) && <div className="mt-2"><PrescriptionLaterChip /></div>}
+                                {extras.length > 0 && (
+                                    <ul className="od-extras">
+                                        {extras.map((line) => <li key={line.label}><b>{line.label}</b> · {line.price}</li>)}
+                                    </ul>
+                                )}
+                            </div>
+                            <div className="od-item-price">
+                                <strong>{currencySymbol}{lineTotal.toFixed(2)}</strong>
+                                <small>Line total</small>
+                            </div>
+                            {item?.prescription && (
+                                <div className="od-rx" style={{ flexBasis: "100%" }}>
+                                    <PrescriptionDetailCard later={isPrescriptionPending(item)}>
+                                        {item.prescription.manual && <ManualPrescription manual={item.prescription.manual} />}
+                                        {item.prescription.file && (
+                                            <div className="prescription-file-thumb">
+                                                <img src={item.prescription.file} alt="Prescription" />
+                                                <a href={item.prescription.file} target="_blank" rel="noreferrer">
+                                                    <i className="bi bi-eye fs-6 text-primary"></i>
+                                                </a>
+                                            </div>
+                                        )}
+                                    </PrescriptionDetailCard>
+                                </div>
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+
+            {/* PAYMENT SUMMARY */}
+            <div className="od-card">
+                <div className="od-card-head"><h3>Payment Summary</h3></div>
+                <div className="od-totals">
+                    <div className="od-total-row"><span>Subtotal</span><span>{money(subTotal.toFixed(2))}</span></div>
+                    <div className="od-total-row"><span>Shipping</span><span>+ {money(shipping_amount)}</span></div>
+                    <div className="od-total-row discount">
+                        <span>
+                            Coupon Discount{" "}
+                            {singleOrder?.coupon_code ? <span className="text-muted">({singleOrder.coupon_code}, {couponDiscountPercent}%)</span> : null}
+                        </span>
+                        <span>- {money(coupon_discount)}</span>
+                    </div>
+                    <div className="od-total-row"><span>Tax <span className="text-muted">({taxPercent}%)</span></span><span>+ {money(tax_amount)}</span></div>
+                    <div className="od-total-row grand"><span>Gross Total</span><span>{money(total_amount_paid)}</span></div>
+                </div>
+            </div>
         </>
     );
 }

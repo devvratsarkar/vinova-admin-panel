@@ -1,61 +1,41 @@
-import React, { useEffect, useState } from 'react'
-import { Card, Col, Form, Row, Image } from 'react-bootstrap'
+import React from 'react'
+import { Col, Row } from 'react-bootstrap'
+import { Link, useParams } from 'react-router-dom'
 import PageHeader from '../../../layouts/layoutcomponents/pageheader'
-import { useFormik } from 'formik'
-import Suneditor from "suneditor-react";
-import { options_for_sunEditor } from '../../../commondata/suneditorOptions'
-import SeoForm from '../../seo-page/SeoForm'
-import { useGetPolicyQuery } from '../../../redux/features/policyAPIEndPoint'
 import Loader from '../../../layouts/layoutcomponents/loader'
 import Error from '../../../layouts/layoutcomponents/Error'
-import { useParams } from 'react-router-dom';
+import { usePermissions } from '../../../commondata/usePermissions'
+import { useGetPolicyQuery } from '../../../redux/features/policyAPIEndPoint'
+import '../../inventory-with-variant/inventory.css'
+import '../../blogs/BlogForm.css'
+import '../../optometrist/optometrist-enquiry/OptometristEnquiryView.css'
+
+const POLICY_TYPES = {
+    "terms-conditions": "Terms And Condition",
+    "privacy-policy": "Privacy Policy",
+    "cancelation-policy": "Cancelation Policy",
+    "refund-return": "Refund Return Policy",
+    "vendor-policy": "Vendor Policy",
+}
 
 export default function ViewPolicy() {
     const { id } = useParams()
-    const { data, isLoading, isSuccess, isError, error } = useGetPolicyQuery(id)
-    const singleData = data?.data || null
-    const [previewImage, setPreviewImage] = useState(null)
+    const { can } = usePermissions()
+    const { data, isLoading, isError, error } = useGetPolicyQuery(id)
+    const raw = data?.data
+    const policy = (Array.isArray(raw) ? raw[0] : raw) || {}
 
-    const initialValues = {
-        type: "",
-        title: "",
-        banner: "",
-        content: "",
-        status: true,
-        meta_title: "",
-        meta_description: "",
-        meta_keywords: "",
-        og_tag: "",
-        schema_markup: "",
-    }
+    if (isLoading) return <Loader />
+    if (isError) return <Error error_mes={error} />
 
-    const { values, handleChange, handleBlur, setFieldValue } = useFormik({
-        initialValues,
-        onSubmit: () => {},
-    })
-
-    useEffect(() => {
-        if (isSuccess && singleData) {
-            setFieldValue("type", singleData?.type || "")
-            setFieldValue("title", singleData?.title || "")
-            setFieldValue("content", singleData?.content || "")
-            setFieldValue("status", singleData?.status ?? true)
-            setFieldValue("banner", singleData?.banner || "")
-            setPreviewImage(singleData?.banner || null)
-            setFieldValue("meta_title", singleData?.meta_title || "")
-            setFieldValue("meta_description", singleData?.meta_description || "")
-            setFieldValue("meta_keywords", singleData?.meta_keywords || "")
-            setFieldValue("og_tag", singleData?.og_tag || "")
-            setFieldValue("schema_markup", singleData?.schema_markup || "")
-        }
-    }, [isSuccess, singleData, setFieldValue])
-
-    if (isLoading) {
-        return <Loader />
-    }
-    if (isError) {
-        return <Error error_mes={error} />
-    }
+    const active = String(policy.status ?? true) === "true"
+    const seo = [
+        ['Meta title', policy.meta_title],
+        ['Meta description', policy.meta_description],
+        ['Meta keywords', policy.meta_keywords],
+        ['OG tags', policy.og_tag],
+        ['Schema markups', policy.schema_markup],
+    ]
 
     return (
         <>
@@ -64,95 +44,42 @@ export default function ViewPolicy() {
                     <PageHeader titles="Policy Pages" active="View Policy" items={["Home", "Policy Page List"]} links={["/dashboard", "/all-policies"]} />
                 </Col>
             </Row>
-            <Row>
-                <Col>
-                    <Card>
-                        <Card.Body>
-                            <Form>
-                                <Row>
-                                    <Col as={Col} md={6}>
-                                        <Form.Group>
-                                            <Form.Label>Type</Form.Label>
-                                            <Form.Select
-                                                name='type'
-                                                onChange={handleChange}
-                                                value={values.type}
-                                                onBlur={handleBlur}
-                                                disabled
-                                            >
-                                                <option value="">Select</option>
-                                                <option value="terms-conditions">Terms And Condition</option>
-                                                <option value="privacy-policy">Privacy Policy</option>
-                                                <option value="cancelation-policy">Cancelation Policy</option>
-                                                <option value="refund-return">Refund Return Policy</option>
-                                                <option value="vendor-policy">Vendor Policy</option>
-                                            </Form.Select>
-                                        </Form.Group>
-                                    </Col>
-                                    <Col as={Col} md={6}>
-                                        <Form.Group>
-                                            <Form.Label>Title</Form.Label>
-                                            <Form.Control
-                                                name='title'
-                                                value={values.title}
-                                                disabled
-                                            />
-                                        </Form.Group>
-                                    </Col>
-                                </Row>
-                                <Row>
-                                    <Col as={Col} md={6}>
-                                        <Form.Group>
-                                            <Form.Label>Banner Image</Form.Label>
-                                            {previewImage && (
-                                                <div className="mt-2">
-                                                    <Image src={previewImage} alt="Banner Preview" fluid style={{ maxHeight: '100px' }} />
-                                                </div>
-                                            )}
-                                        </Form.Group>
-                                    </Col>
-                                    <Col as={Col} md={6}>
-                                        <Form.Group>
-                                            <Form.Label>Status</Form.Label>
-                                            <Form.Select
-                                                name='status'
-                                                value={String(values.status)}
-                                                disabled
-                                            >
-                                                <option value="true">Active</option>
-                                                <option value="false">Inactive</option>
-                                            </Form.Select>
-                                        </Form.Group>
-                                    </Col>
-                                </Row>
-                                <Row>
-                                    <Col as={Col} md={12}>
-                                        <Form.Group>
-                                            <Form.Label>Content</Form.Label>
-                                            <Suneditor
-                                                name='content'
-                                                setOptions={options_for_sunEditor}
-                                                setContents={values.content}
-                                                disable
-                                            />
-                                        </Form.Group>
-                                    </Col>
-                                </Row>
-                                <Row>
-                                    <SeoForm
-                                        handleChange={handleChange}
-                                        values={values}
-                                        errors={{}}
-                                        handleBlur={handleBlur}
-                                        touched={{}}
-                                        readOnlyStatus={true}
-                                    />
-                                </Row>
-                            </Form>
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
+
+            <div className="inv-hero">
+                <div>
+                    <h4>{policy.title || "Policy"}{data?.data && <span className={`inv-pill ${active ? 'ok' : 'bad'}`}>{active ? 'Active' : 'Inactive'}</span>}</h4>
+                    <small>{POLICY_TYPES[policy.type] || policy.type || ''}</small>
+                </div>
+                <div className="inv-hero-actions">
+                    <Link to="/all-policies" className="btn btn-light">Back</Link>
+                    {can("Policy", "edit") && <Link to={`/edit-policy/${id}`} className="btn btn-primary"><i className="fe fe-edit me-1"></i>Edit policy</Link>}
+                </div>
+            </div>
+
+            {policy.banner && (
+                <section className="bf-card">
+                    <div className="bf-card-head"><h5>Banner</h5></div>
+                    <div className="bf-card-body"><img src={policy.banner} alt="Banner" style={{ maxWidth: '100%', maxHeight: 220, borderRadius: 12 }} onError={(e) => { e.currentTarget.style.display = 'none' }} /></div>
+                </section>
+            )}
+
+            <section className="bf-card">
+                <div className="bf-card-head"><h5>Content</h5></div>
+                <div className="bf-card-body">
+                    {policy.content ? <div className="rich-text" dangerouslySetInnerHTML={{ __html: policy.content }} /> : <span className="text-muted">No content added.</span>}
+                </div>
+            </section>
+
+            <section className="bf-card">
+                <div className="bf-card-head"><h5>SEO details</h5></div>
+                <div className="bf-card-body">
+                    <dl className="oe-facts">
+                        {seo.map(([label, value]) => (
+                            <div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>
+                        ))}
+                    </dl>
+                </div>
+            </section>
         </>
     )
 }

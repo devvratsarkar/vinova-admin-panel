@@ -13,6 +13,7 @@ import { useFormik } from "formik";
 import toast from "react-hot-toast";
 import SunEditor from "suneditor-react";
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
+import "../blogs/BlogForm.css";
 import SeoForm from "../seo-page/SeoForm";
 import { useAddUpdateGloablSettingsMutation, useGetGlobalSettingQuery } from "../../redux/features/globalSettingEndPoints";
 import Loader from "../../layouts/layoutcomponents/loader";
@@ -249,15 +250,17 @@ export default function GlobalSetting() {
             />
             <Row>
                 <Col>
-                    <Card>
-                        <Card.Body className="edit_product">
+                    <div className="bf-hero"><div><h4>Global settings</h4><small>Storefront header, contact details, tracking, branding and SEO</small></div></div>
+                    <div className="edit_product">
                             <Form onSubmit={(e) => {
                                 e.preventDefault();
                                 handleSubmit();
                                 handleScrollToError();
                             }} className="add_category_form">
+<section className="bf-card">
+<div className="bf-card-head"><h5>Header bar</h5><small>Top strip shown on the storefront</small></div>
+<div className="bf-card-body">
                                 <Row className="mb-4">
-                                    <h4 className="my-2 fw-bold fs-5">Header Settings</h4>
                                     <Form.Group as={Col} md="6">
                                         <Form.Label>Header Number</Form.Label>
                                         <Form.Control
@@ -370,6 +373,11 @@ export default function GlobalSetting() {
                                         </Button>
                                     </Col>
                                 </Row>
+</div>
+</section>
+<section className="bf-card">
+<div className="bf-card-head"><h5>Store & contact</h5><small>Marketplace details, tax, contact numbers and app links</small></div>
+<div className="bf-card-body">
                                 <Row className="mb-4">
                                     <Form.Group as={Col} md="6">
                                         <Form.Label>Tax Percentage</Form.Label>
@@ -380,90 +388,6 @@ export default function GlobalSetting() {
                                             onBlur={handleBlur}
                                             value={values.tax_percentage}
                                         />
-                                    </Form.Group>
-                                </Row>
-                                <Row className="mb-4">
-                                    <Form.Group as={Col} md="6">
-                                        <Form.Label>Google Analytic ID</Form.Label>
-                                        <Form.Control
-                                            type="text"
-                                            name="google_analytics_id"
-                                            onChange={handleChange}
-                                            onBlur={handleBlur}
-                                            value={values.google_analytics_id}
-                                        />
-                                        {errors.google_analytics_id && touched.google_analytics_id ? (
-                                            <p className="text-danger">{errors.google_analytics_id}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                    <Form.Group as={Col} md="6">
-                                        <Form.Label>Google Tag Manager</Form.Label>
-                                        <Form.Control
-                                            type="text"
-                                            name="google_tag_manager"
-                                            onChange={handleChange}
-                                            onBlur={handleBlur}
-                                            value={values.google_tag_manager}
-                                        />
-                                        {errors.google_tag_manager && touched.google_tag_manager ? (
-                                            <p className="text-danger">{errors.google_tag_manager}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                </Row>
-                                <Row className="mb-4">
-                                    <Form.Group as={Col} md="6">
-                                        <Form.Label>Google Search Console</Form.Label>
-                                        <Form.Control
-                                            type="text"
-                                            name="search_console"
-                                            onChange={handleChange}
-                                            onBlur={handleBlur}
-                                            value={values.search_console}
-                                        />
-                                        {errors.search_console && touched.search_console ? (
-                                            <p className="text-danger">{errors.search_console}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                    <Form.Group as={Col} md="6">
-                                        <Form.Label>Facebook Pixel</Form.Label>
-                                        <Form.Control
-                                            type="text"
-                                            name="facebook_pixel"
-                                            onChange={handleChange}
-                                            onBlur={handleBlur}
-                                            value={values.facebook_pixel}
-                                        />
-                                        {errors.facebook_pixel && touched.facebook_pixel ? (
-                                            <p className="text-danger">{errors.facebook_pixel}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                </Row>
-                                <Row className="mb-4">
-                                    <Form.Group as={Col} md="6">
-                                        <Form.Label>Microsoft Clarity</Form.Label>
-                                        <Form.Control
-                                            type="text"
-                                            name="microsoft_clarity"
-                                            onChange={handleChange}
-                                            onBlur={handleBlur}
-                                            value={values.microsoft_clarity}
-                                        />
-                                        {errors.microsoft_clarity && touched.microsoft_clarity ? (
-                                            <p className="text-danger">{errors.microsoft_clarity}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                    <Form.Group as={Col} md="6">
-                                        <Form.Label>Bing Tracking Code</Form.Label>
-                                        <Form.Control
-                                            type="text"
-                                            name="bing_tracking_code"
-                                            onChange={handleChange}
-                                            onBlur={handleBlur}
-                                            value={values.bing_tracking_code}
-                                        />
-                                        {errors.bing_tracking_code && touched.bing_tracking_code ? (
-                                            <p className="text-danger">{errors.bing_tracking_code}</p>
-                                        ) : null}
                                     </Form.Group>
                                 </Row>
                                 <Row>
@@ -596,6 +520,100 @@ export default function GlobalSetting() {
                                         ) : null}
                                     </Form.Group>
                                 </Row>
+</div>
+</section>
+<section className="bf-card">
+<div className="bf-card-head"><h5>Tracking & analytics</h5><small>Analytics IDs and tracking scripts</small></div>
+<div className="bf-card-body">
+                                <Row className="mb-4">
+                                    <Form.Group as={Col} md="6">
+                                        <Form.Label>Google Analytic ID</Form.Label>
+                                        <Form.Control
+                                            type="text"
+                                            name="google_analytics_id"
+                                            onChange={handleChange}
+                                            onBlur={handleBlur}
+                                            value={values.google_analytics_id}
+                                        />
+                                        {errors.google_analytics_id && touched.google_analytics_id ? (
+                                            <p className="text-danger">{errors.google_analytics_id}</p>
+                                        ) : null}
+                                    </Form.Group>
+                                    <Form.Group as={Col} md="6">
+                                        <Form.Label>Google Tag Manager</Form.Label>
+                                        <Form.Control
+                                            type="text"
+                                            name="google_tag_manager"
+                                            onChange={handleChange}
+                                            onBlur={handleBlur}
+                                            value={values.google_tag_manager}
+                                        />
+                                        {errors.google_tag_manager && touched.google_tag_manager ? (
+                                            <p className="text-danger">{errors.google_tag_manager}</p>
+                                        ) : null}
+                                    </Form.Group>
+                                </Row>
+                                <Row className="mb-4">
+                                    <Form.Group as={Col} md="6">
+                                        <Form.Label>Google Search Console</Form.Label>
+                                        <Form.Control
+                                            type="text"
+                                            name="search_console"
+                                            onChange={handleChange}
+                                            onBlur={handleBlur}
+                                            value={values.search_console}
+                                        />
+                                        {errors.search_console && touched.search_console ? (
+                                            <p className="text-danger">{errors.search_console}</p>
+                                        ) : null}
+                                    </Form.Group>
+                                    <Form.Group as={Col} md="6">
+                                        <Form.Label>Facebook Pixel</Form.Label>
+                                        <Form.Control
+                                            type="text"
+                                            name="facebook_pixel"
+                                            onChange={handleChange}
+                                            onBlur={handleBlur}
+                                            value={values.facebook_pixel}
+                                        />
+                                        {errors.facebook_pixel && touched.facebook_pixel ? (
+                                            <p className="text-danger">{errors.facebook_pixel}</p>
+                                        ) : null}
+                                    </Form.Group>
+                                </Row>
+                                <Row className="mb-4">
+                                    <Form.Group as={Col} md="6">
+                                        <Form.Label>Microsoft Clarity</Form.Label>
+                                        <Form.Control
+                                            type="text"
+                                            name="microsoft_clarity"
+                                            onChange={handleChange}
+                                            onBlur={handleBlur}
+                                            value={values.microsoft_clarity}
+                                        />
+                                        {errors.microsoft_clarity && touched.microsoft_clarity ? (
+                                            <p className="text-danger">{errors.microsoft_clarity}</p>
+                                        ) : null}
+                                    </Form.Group>
+                                    <Form.Group as={Col} md="6">
+                                        <Form.Label>Bing Tracking Code</Form.Label>
+                                        <Form.Control
+                                            type="text"
+                                            name="bing_tracking_code"
+                                            onChange={handleChange}
+                                            onBlur={handleBlur}
+                                            value={values.bing_tracking_code}
+                                        />
+                                        {errors.bing_tracking_code && touched.bing_tracking_code ? (
+                                            <p className="text-danger">{errors.bing_tracking_code}</p>
+                                        ) : null}
+                                    </Form.Group>
+                                </Row>
+</div>
+</section>
+<section className="bf-card">
+<div className="bf-card-head"><h5>Branding</h5><small>Logo and icon</small></div>
+<div className="bf-card-body">
                                 <Row className="mb-4">
                                     <Col md={6}>
                                         <ImageFileInput
@@ -620,8 +638,12 @@ export default function GlobalSetting() {
                                         />
                                     </Col>
                                 </Row>
+</div>
+</section>
+<section className="bf-card">
+<div className="bf-card-head"><h5>Category header images</h5></div>
+<div className="bf-card-body">
                                 <Row className="mb-4">
-                                    <h4 className="my-2 fw-bold fs-5">Category Header Images</h4>
                                     <Col md={6}>
                                         <ImageFileInput
                                             label="Lenses Header Image"
@@ -650,8 +672,12 @@ export default function GlobalSetting() {
                                         />
                                     </Col>
                                 </Row>
+</div>
+</section>
+<section className="bf-card">
+<div className="bf-card-head"><h5>Vision services images</h5></div>
+<div className="bf-card-body">
                                 <Row className="mb-4">
-                                    <h4 className="my-2 fw-bold fs-5">Vision Services Images</h4>
                                     <Col md={6}>
                                         <ImageFileInput
                                             label="PD Measurement Image"
@@ -698,8 +724,12 @@ export default function GlobalSetting() {
                                         />
                                     </Col>
                                 </Row>
+</div>
+</section>
+<section className="bf-card">
+<div className="bf-card-head"><h5>Social media, languages & header text</h5></div>
+<div className="bf-card-body">
                                 <Row>
-                                    <h4 className="my-2 fw-bold fs-5">Social Media</h4>
                                     <Row>
                                         <Form.Group as={Col} md="4">
                                             <Form.Label>Media Name</Form.Label>
@@ -944,6 +974,11 @@ export default function GlobalSetting() {
                                         </Col>
                                     </Row>
                                 </Row>
+</div>
+</section>
+<section className="bf-card">
+<div className="bf-card-head"><h5>SEO</h5></div>
+<div className="bf-card-body">
                                 <Row>
                                     <SeoForm
                                         handleChange={handleChange}
@@ -955,6 +990,11 @@ export default function GlobalSetting() {
                     setFieldValue={setFieldValue}
                                     />
                                 </Row>
+</div>
+</section>
+<section className="bf-card">
+<div className="bf-card-head"><h5>Checkout</h5></div>
+<div className="bf-card-body">
                                 <Row>
                                     <Col as={Col} md={6} className="mt-5 ms-5">
                                         <Form.Group className="mb-0">
@@ -976,13 +1016,13 @@ export default function GlobalSetting() {
                                         </Form.Group>
                                     </Col>
                                 </Row>
-                                <Row className="mt-5">
-                                    <Button type="submit" className="btn-primary mx-auto w-auto submit_btn">Submit</Button>
-                                    <Button type="submit" variant="primary" className="submit_btn_full">Submit</Button>
-                                </Row>
+</div>
+</section>
+                                <div className="bf-actions">
+                                    <Button type="submit" variant="primary">Save settings</Button>
+                                </div>
                             </Form>
-                        </Card.Body>
-                    </Card>
+                        </div>
                 </Col>
             </Row>
         </>

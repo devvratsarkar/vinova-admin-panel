@@ -90,7 +90,7 @@ export default function EditReview() {
       {/* {isUserLoading || isPackageLoading || isEquipmentLoading || isLoading || loading && <Loader />} */}
       <Row className="align-items-center">
         <Col className="text-start">
-          <PageHeader titles="Add New Review" active="Add New Review" items={["Home"]} links={["/dashboard"]} />
+          <PageHeader titles="Review" active="Edit Review" items={["Home"]} links={["/dashboard"]} />
         </Col>
       </Row>
       <Row>

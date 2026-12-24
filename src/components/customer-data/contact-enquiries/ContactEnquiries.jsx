@@ -61,7 +61,7 @@ export default function ContactEnquiries() {
     <>
       <Row className="align-items-center">
         <Col>
-          <PageHeader titles="Contact Enquiries" active="Contact Enquiries" items={["Home"]} links={["/dashboard"]} />
+          <PageHeader titles="Contact Enquiries" active="Contact Enquiries List" items={["Home"]} links={["/dashboard"]} />
         </Col>
       </Row>
       <Row>

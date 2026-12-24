@@ -1,5 +1,6 @@
 import React from 'react';
 import { Card, Col, Form, Row, Button } from 'react-bootstrap';
+import '../blogs/BlogForm.css';
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
 import { Link, useNavigate } from 'react-router-dom';
 import { useFormik } from 'formik';
@@ -68,13 +69,14 @@ export default function AddCurrencyExchangeRate() {
                         titles="Exchange Rate"
                         active="Add Exchange Rate"
                         items={["Home", "Exchange Rate List"]}
-                        links={["/dashboards", "/currency-exchange-rate-list"]}
+                        links={["/dashboard", "/currency-exchange-rate-list"]}
                     />
                 </Col>
                 <Col md={6}></Col>
             </Row>
             <Row>
                 <Col>
+                    <div className="bf-hero"><div><h4>Add exchange rate</h4><small>Rate between a base and a target currency</small></div></div>
                     <Card>
                         <Card.Body>
                             <Form onSubmit={handleSubmit}>
@@ -142,13 +144,10 @@ export default function AddCurrencyExchangeRate() {
                                     </Form.Group>
                                 </Row>
 
-                                <div className="d-flex justify-content-center gap-2">
-                                    <Button
-                                        type="submit"
-                                        variant="primary"
-                                        disabled={isLoading}
-                                    >
-                                        {isLoading ? 'Submitting...' : 'Submit'}
+                                <div className="d-flex justify-content-end gap-2 pt-3 border-top">
+                                    <Button type="button" variant="light" onClick={() => navigate("/currency-exchange-rate-list")}>Cancel</Button>
+                                    <Button type="submit" variant="primary" disabled={isLoading}>
+                                        {isLoading ? 'Saving...' : 'Save'}
                                     </Button>
                                 </div>
                             </Form>

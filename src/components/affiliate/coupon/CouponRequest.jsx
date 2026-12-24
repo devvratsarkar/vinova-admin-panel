@@ -13,7 +13,7 @@ export default function CouponRequest() {
             <Col>
               <PageHeader
                 titles="Coupon Request"
-                active="Coupon Request"
+                active="Coupon Request List"
                 items={["Home"]}
                 links={["/dashboard"]}
               />

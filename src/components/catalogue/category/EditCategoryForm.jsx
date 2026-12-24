@@ -27,6 +27,7 @@ export default function EditCategoryForm({ lang }) {
   const [bannerOnePreview, setBannerOnePreview] = useState(null);
   const [bannerTwoPreview, setBannerTwoPreview] = useState(null);
   const [megaMenuImagePreview, setMegaMenuImagePreview] = useState(null);
+  const [salesBannerPreview, setSalesBannerPreview] = useState(null);
 
   const { data, isError, error, isLoading, isFetching, isSuccess, refetch: singelCategoryRefetch } = useGetSingleCategoryQuery(id);
   const categoryData = data?.data || null;
@@ -55,6 +56,8 @@ export default function EditCategoryForm({ lang }) {
     is_mega_menu: false,
     is_footer_menu: false,
     mega_menu_image: "",
+    is_sales_banner: false,
+    sales_banner_image: "",
     lang: lang,
     meta_title: "",
     meta_description: "",
@@ -201,6 +204,26 @@ export default function EditCategoryForm({ lang }) {
     }
   };
 
+  const handleSalesBannerImageChange = (e) => {
+    const file = e.target.files[0];
+    setFieldValue("sales_banner_image", file);
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => setSalesBannerPreview(reader.result);
+      reader.readAsDataURL(file);
+    } else {
+      setSalesBannerPreview(null);
+    }
+  };
+
+  const handleSalesBannerToggle = (e) => {
+    handleChange(e);
+    if (!e.target.checked) {
+      setFieldValue("sales_banner_image", "");
+      setSalesBannerPreview(null);
+    }
+  };
+
   const handleBannerOneChange = (e) => {
     const file = e.target.files[0];
     setFieldValue("banner_one", file);
@@ -238,6 +261,8 @@ export default function EditCategoryForm({ lang }) {
       setFieldValue("is_mega_menu", categoryData?.is_mega_menu ?? false);
       setFieldValue("is_footer_menu", categoryData?.is_footer_menu ?? false);
       setFieldValue("mega_menu_image", categoryData?.mega_menu_image || "");
+      setFieldValue("is_sales_banner", categoryData?.is_sales_banner ?? false);
+      setFieldValue("sales_banner_image", categoryData?.sales_banner_image || "");
       setFieldValue("meta_title", categoryData?.meta_title || "");
       setFieldValue("meta_description", categoryData?.meta_description || "");
       setFieldValue("meta_keywords", categoryData?.meta_keywords || "");
@@ -257,6 +282,7 @@ export default function EditCategoryForm({ lang }) {
       setBannerOnePreview(categoryData?.banner_one || null);
       setBannerTwoPreview(categoryData?.banner_two || null);
       setMegaMenuImagePreview(categoryData?.mega_menu_image || null);
+      setSalesBannerPreview(categoryData?.sales_banner_image || null);
     }
   }, [categoryData, isSuccess, setFieldValue]);
 
@@ -611,6 +637,16 @@ export default function EditCategoryForm({ lang }) {
                         onBlur={handleBlur}
                         checked={values.is_footer_menu}
                       />
+                      <Form.Check
+                        type="checkbox"
+                        id="is_sales_banner"
+                        name="is_sales_banner"
+                        label="Show As Sales Banner"
+                        className="mb-0"
+                        onChange={handleSalesBannerToggle}
+                        onBlur={handleBlur}
+                        checked={values.is_sales_banner}
+                      />
                     </Col>
                   </Row>
                   {values.is_mega_menu && (
@@ -642,6 +678,44 @@ export default function EditCategoryForm({ lang }) {
                               className="position-absolute"
                               style={{ top: "10px", right: "10px", borderRadius: "50%", padding: "8px" }}
                               onClick={() => dispatch(openModal({ componentName: "ImagePreview", data: megaMenuImagePreview }))}
+                            >
+                              <i className="fe fe-eye"></i>
+                            </Button>
+                          </div>
+                        )}
+                      </Form.Group>
+                    </Row>
+                  )}
+                  {values.is_sales_banner && (
+                    <Row className="mt-3">
+                      <Form.Group as={Col} md="6">
+                        <Form.Label>
+                          Sales Banner Image (JPG,JPEG,PNG,WEBP) <span className="text-danger">*</span>
+                        </Form.Label>
+                        <Form.Control
+                          type="file"
+                          accept=".jpg,.jpeg,.png,.webp"
+                          name="sales_banner_image"
+                          onChange={handleSalesBannerImageChange}
+                          onBlur={handleBlur}
+                        />
+                        <Form.Text muted>Shown as a promotional banner. Up to 4 categories can have a sales banner.</Form.Text>
+                        {errors.sales_banner_image && touched.sales_banner_image ? (
+                          <p className="text-danger">{errors.sales_banner_image}</p>
+                        ) : null}
+                        {salesBannerPreview && (
+                          <div className="image-preview mt-3 position-relative" style={{ maxWidth: "280px" }}>
+                            <img
+                              src={salesBannerPreview}
+                              alt="Sales Banner Preview"
+                              style={{ width: "100%", height: "auto", borderRadius: "8px" }}
+                            />
+                            <Button
+                              variant="light"
+                              type="button"
+                              className="position-absolute"
+                              style={{ top: "10px", right: "10px", borderRadius: "50%", padding: "8px" }}
+                              onClick={() => dispatch(openModal({ componentName: "ImagePreview", data: salesBannerPreview }))}
                             >
                               <i className="fe fe-eye"></i>
                             </Button>

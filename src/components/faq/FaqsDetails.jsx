@@ -1,32 +1,39 @@
-import React from 'react'
-import PageHeader from "../../layouts/layoutcomponents/pageheader"
-import { Button, Card, Col, Form, Row } from 'react-bootstrap'
-import { Link } from 'react-router-dom'
-import FaqsDatatable from '../../commondata/faqDataTable'
-import { allow } from '../../commondata/permissions'
-
+import React from "react";
+import { Row, Col, Card } from "react-bootstrap";
+import { Link } from "react-router-dom";
+import PageHeader from "../../layouts/layoutcomponents/pageheader";
+import FaqsDatatable from "../../commondata/faqDataTable";
+import { allow } from "../../commondata/permissions";
 
 export default function FaqsDetails() {
-
     return (
         <>
-            <Row className='align-items-center'>
-                <Col as={Col} md={6}>
-                    <PageHeader titles="Add FAQs" active="Add FAQs" items={["Home"]} links={["/dashboard"]} />
+            <Row className="align-items-center">
+                <Col>
+                    <PageHeader
+                        titles="FAQs"
+                        active="FAQs Details"
+                        items={["Home"]}
+                        links={["/dashboard"]}
+                    />
                 </Col>
-                <Col as={Col} md={6} className='text-end'>
-                    {allow("Faqs", "add") && <Link to={'/cms/faqs/add'} className='btn btn-success'>Add FAQs</Link>}
+                <Col className="text-end d-flex justify-content-end gap-1">
+                    {allow("Faqs", "add") && (
+                        <Link to="/cms/faqs/add" className="btn btn-primary me-3"><i className="fe fe-plus me-1"></i>
+                            Add FAQs
+                        </Link>
+                    )}
                 </Col>
             </Row>
             <Row>
                 <Col>
                     <Card>
-                        <FaqsDatatable />
+                        <Card.Body className="data_table">
+                            <FaqsDatatable />
+                        </Card.Body>
                     </Card>
                 </Col>
             </Row>
         </>
-
-    )
+    );
 }
-

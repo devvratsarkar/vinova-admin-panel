@@ -8,7 +8,7 @@ export default function Currency() {
         <>
             <Row>
                 <Col as={Col} md={6}>
-                    <PageHeader titles="Currency" active="Currency List" items={["Home"]} links={["/dashoards"]} />
+                    <PageHeader titles="Currency" active="Currency List" items={["Home"]} links={["/dashboard"]} />
                 </Col>
                 {/* <Col as={Col} md={6} className='d-flex justify-content-end align-items-center gap-3'>
                     <Link className='btn btn-success' to={"/add-currency"}>Add Currency</Link>

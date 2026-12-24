@@ -26,6 +26,7 @@ export const MENUITEMS = [
     ],
   },
   {
+    menutitle: "SALES",
     Items: [
       {
         title: "Order Management",
@@ -68,7 +69,7 @@ export const MENUITEMS = [
     Items: [
       {
         title: "Affiliate",
-        icon: "check-circle",
+        icon: "share-2",
         type: "sub",
         active: false,
         children: [
@@ -93,7 +94,6 @@ export const MENUITEMS = [
     ],
   },
   {
-    menutitle: "Cart",
     Items: [
       {
         path: `${import.meta.env.BASE_URL}cart`,
@@ -108,7 +108,6 @@ export const MENUITEMS = [
     ],
   },
   {
-    menutitle: "Wishlist",
     Items: [
       {
         path: `${import.meta.env.BASE_URL}wishlist`,
@@ -124,37 +123,26 @@ export const MENUITEMS = [
   {
     Items: [
       {
-        title: "Shipping",
-        icon: "truck",
+        title: "Reviews",
+        icon: "star",
         type: "sub",
         active: false,
         children: [
           {
-            path: `${import.meta.env.BASE_URL}shipping/carrier`,
-            related_fields: [
-              `${import.meta.env.BASE_URL}shipping/carrier/edit-carrier/:id`,
-              `${import.meta.env.BASE_URL}shipping/carrier/view-carrier/:id`,
-              `${import.meta.env.BASE_URL}shipping/carrier/add-new-carrier`,
-            ],
-            title: "Carrier",
+            path: `/reviews`,
+            icon: "package",
             type: "link",
             active: false,
+            title: "All Reviews",
             permission: "view",
-            model: "Carrier",
-          },
-          {
-            path: `${import.meta.env.BASE_URL}shipping/shipping-zone`,
-            title: "Shipping Zone",
-            type: "link",
-            active: false,
-            permission: "view",
-            model: "ShippingZone",
+            model: "Review",
           },
         ],
       },
     ],
   },
   {
+    menutitle: "CATALOGUE",
     Items: [
       {
         title: "Catalogue",
@@ -399,25 +387,38 @@ export const MENUITEMS = [
   {
     Items: [
       {
-        title: "Reviews",
-        icon: "star",
+        title: "Shipping",
+        icon: "truck",
         type: "sub",
         active: false,
         children: [
           {
-            path: `/reviews`,
-            icon: "package",
+            path: `${import.meta.env.BASE_URL}shipping/carrier`,
+            related_fields: [
+              `${import.meta.env.BASE_URL}shipping/carrier/edit-carrier/:id`,
+              `${import.meta.env.BASE_URL}shipping/carrier/view-carrier/:id`,
+              `${import.meta.env.BASE_URL}shipping/carrier/add-new-carrier`,
+            ],
+            title: "Carrier",
             type: "link",
             active: false,
-            title: "All Reviews",
             permission: "view",
-            model: "Review",
+            model: "Carrier",
+          },
+          {
+            path: `${import.meta.env.BASE_URL}shipping/shipping-zone`,
+            title: "Shipping Zone",
+            type: "link",
+            active: false,
+            permission: "view",
+            model: "ShippingZone",
           },
         ],
       },
     ],
   },
   {
+    menutitle: "CUSTOMERS",
     Items: [
       {
         title: "Customer Data",
@@ -458,39 +459,6 @@ export const MENUITEMS = [
             title: "Job Application Enquiries",
             permission: "view",
             model: "JobApplication",
-          },
-        ],
-      },
-    ],
-  },
-  {
-    Items: [
-      {
-        title: "Localization",
-        icon: "trending-up",
-        type: "sub",
-        active: false,
-        children: [
-          {
-            path: `${import.meta.env.BASE_URL}localization/fa`,
-            active: false,
-            title: "Persian",
-            permission: "view",
-            model: "Localization",
-          },
-          {
-            path: `${import.meta.env.BASE_URL}localization/ar`,
-            active: false,
-            title: "Arabic",
-            permission: "view",
-            model: "LocalizationArabic",
-          },
-          {
-            path: `${import.meta.env.BASE_URL}localization/en`,
-            active: false,
-            title: "English",
-            permission: "view",
-            model: "LocalizationEnglish",
           },
         ],
       },
@@ -544,6 +512,7 @@ export const MENUITEMS = [
     ],
   },
   {
+    menutitle: "CONTENT",
     Items: [
       {
         title: "Blogs",
@@ -598,85 +567,6 @@ export const MENUITEMS = [
       },
     ],
   },
-  {
-    Items: [
-      {
-        title: "Settings",
-        icon: "settings",
-        type: "sub",
-        active: false,
-        children: [
-          {
-            path: `${import.meta.env.BASE_URL}setting/global-setting`,
-            title: "Global Setting",
-            type: "link",
-            permission: "view",
-            model: "Global",
-          },
-          {
-            path: `${import.meta.env.BASE_URL}country-list`,
-            title: "Countries",
-            type: "link",
-            permission: "view",
-            model: "Country",
-          },
-          {
-            path: `${import.meta.env.BASE_URL}currency-list`,
-            title: "Currency",
-            type: "link",
-            permission: "view",
-            model: "Currency",
-          },
-          {
-            path: `${import.meta.env.BASE_URL}currency-exchange-rate-list`,
-            title: "Currency Exchange Rate",
-            type: "link",
-            permission: "view",
-            model: "CurrencyExchangeRate",
-          },
-        ],
-      },
-    ],
-  },
-  // {
-  //   Items: [
-  //     {
-  //       title: "Support Desk",
-  //       icon: "aperture",
-  //       type: "sub",
-  //       active: false,
-  //       children: [
-  //         {
-  //           path: `/support-desk/notification`,
-  //           title: "Email Notification",
-  //           related_fields: [
-  //             "/support-desk/notification-deleted-items",
-  //             "/notification/edit-notification/:id",
-  //             "/notification/add-notification"
-  //           ],
-  //           type: "link",
-  //           permission: "view",
-  //           model: 'Notification',
-  //           // show: (role, permissions) => hasPermission(role, permissions, "Notification", "view")
-  //         },
-  //         {
-  //           path: `/push-notification`,
-  //           related_fields: [
-  //             "/push-notification-deleted-items",
-  //             "/push-notification/add-push-notification",
-  //             "/push-notification/edit-push-notification/:id"
-  //           ],
-  //           title: "Push Notification",
-  //           deletedPath: `/push-notification-deleted-items`,
-  //           type: "link",
-  //           permission: "view",
-  //           model: 'PushNotification',
-  //           // show: (role, permissions) => hasPermission(role, permissions, "PushNotification", "view")
-  //         },
-  //       ],
-  //     },
-  //   ],
-  // },
   {
     Items: [
       {
@@ -767,21 +657,82 @@ export const MENUITEMS = [
       },
     ],
   },
-  // {
-  //   Items: [
-  //     {
-  //       path: `/media-list`,
-  //       icon: "image",
-  //       type: "link",
-  //       active: false,
-  //       title: "Media Uploaded",
-  //       permission: "view",
-  //       model: 'Media',
-  //       // show: (role, permissions) => hasPermission(role, permissions, "Media", "view")
-  //     },
-  //   ],
-  // },
   {
+    Items: [
+      {
+        title: "Localization",
+        icon: "trending-up",
+        type: "sub",
+        active: false,
+        children: [
+          {
+            path: `${import.meta.env.BASE_URL}localization/fa`,
+            active: false,
+            title: "Persian",
+            permission: "view",
+            model: "Localization",
+          },
+          {
+            path: `${import.meta.env.BASE_URL}localization/ar`,
+            active: false,
+            title: "Arabic",
+            permission: "view",
+            model: "LocalizationArabic",
+          },
+          {
+            path: `${import.meta.env.BASE_URL}localization/en`,
+            active: false,
+            title: "English",
+            permission: "view",
+            model: "LocalizationEnglish",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    menutitle: "SYSTEM",
+    Items: [
+      {
+        title: "Settings",
+        icon: "settings",
+        type: "sub",
+        active: false,
+        children: [
+          {
+            path: `${import.meta.env.BASE_URL}setting/global-setting`,
+            title: "Global Setting",
+            type: "link",
+            permission: "view",
+            model: "Global",
+          },
+          {
+            path: `${import.meta.env.BASE_URL}country-list`,
+            title: "Countries",
+            type: "link",
+            permission: "view",
+            model: "Country",
+          },
+          {
+            path: `${import.meta.env.BASE_URL}currency-list`,
+            title: "Currency",
+            type: "link",
+            permission: "view",
+            model: "Currency",
+          },
+          {
+            path: `${import.meta.env.BASE_URL}currency-exchange-rate-list`,
+            title: "Currency Exchange Rate",
+            type: "link",
+            permission: "view",
+            model: "CurrencyExchangeRate",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    menutitle: "ACCESS",
     Items: [
       {
         title: "Roles & Permissions",
@@ -824,6 +775,59 @@ export const MENUITEMS = [
       },
     ],
   },
+  // {
+  //   Items: [
+  //     {
+  //       title: "Support Desk",
+  //       icon: "aperture",
+  //       type: "sub",
+  //       active: false,
+  //       children: [
+  //         {
+  //           path: `/support-desk/notification`,
+  //           title: "Email Notification",
+  //           related_fields: [
+  //             "/support-desk/notification-deleted-items",
+  //             "/notification/edit-notification/:id",
+  //             "/notification/add-notification"
+  //           ],
+  //           type: "link",
+  //           permission: "view",
+  //           model: 'Notification',
+  //           // show: (role, permissions) => hasPermission(role, permissions, "Notification", "view")
+  //         },
+  //         {
+  //           path: `/push-notification`,
+  //           related_fields: [
+  //             "/push-notification-deleted-items",
+  //             "/push-notification/add-push-notification",
+  //             "/push-notification/edit-push-notification/:id"
+  //           ],
+  //           title: "Push Notification",
+  //           deletedPath: `/push-notification-deleted-items`,
+  //           type: "link",
+  //           permission: "view",
+  //           model: 'PushNotification',
+  //           // show: (role, permissions) => hasPermission(role, permissions, "PushNotification", "view")
+  //         },
+  //       ],
+  //     },
+  //   ],
+  // },
+  // {
+  //   Items: [
+  //     {
+  //       path: `/media-list`,
+  //       icon: "image",
+  //       type: "link",
+  //       active: false,
+  //       title: "Media Uploaded",
+  //       permission: "view",
+  //       model: 'Media',
+  //       // show: (role, permissions) => hasPermission(role, permissions, "Media", "view")
+  //     },
+  //   ],
+  // },
 ];
 
 const baseUrl = (import.meta.env.BASE_URL || "").replace(/\/$/, "");

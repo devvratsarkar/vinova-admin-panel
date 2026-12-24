@@ -1,75 +1,36 @@
 import React, { useEffect } from "react";
-import { Col, Form, Row } from "react-bootstrap";
-import { useFormik } from "formik";
-import { useGetSingleContactLensTypeQuery } from "../../redux/features/contactLensTypeAPIEndPoint";
-import Loader from "../../layouts/layoutcomponents/loader";
 import { useParams } from "react-router-dom";
+import DetailView from "../common/DetailView";
+import Loader from "../../layouts/layoutcomponents/loader";
+import { usePermissions } from "../../commondata/usePermissions";
+import { useGetSingleContactLensTypeQuery } from "../../redux/features/contactLensTypeAPIEndPoint";
 
 export default function ViewContactLensTypeForm() {
     const { id } = useParams();
-    const { data, isLoading, isSuccess, refetch } = useGetSingleContactLensTypeQuery(id);
-    const singleData = data?.data || null;
-
-    const { values, setFieldValue } = useFormik({
-        initialValues: {
-            name: "",
-            slug: "",
-            description: "",
-            status: false,
-        },
-        onSubmit: () => {},
-    });
+    const { can } = usePermissions();
+    const { data, isLoading, refetch } = useGetSingleContactLensTypeQuery(id);
 
     useEffect(() => {
         refetch();
     }, [id, refetch]);
 
-    useEffect(() => {
-        if (isSuccess && singleData) {
-            setFieldValue("name", singleData?.name || "");
-            setFieldValue("slug", singleData?.slug || "");
-            setFieldValue("description", singleData?.description || "");
-            setFieldValue("status", singleData?.status ?? false);
-        }
-    }, [isSuccess, singleData, setFieldValue]);
+    if (isLoading) return <Loader />;
 
-    if (isLoading) {
-        return <Loader />;
-    }
+    const type = data?.data || {};
 
     return (
-        <Form>
-            <Row>
-                <Col md={6}>
-                    <Form.Group className="mb-3" controlId="formBasicName">
-                        <Form.Label>Name</Form.Label>
-                        <Form.Control type="text" value={values.name} disabled readOnly />
-                    </Form.Group>
-                </Col>
-                <Col md={6}>
-                    <Form.Group className="mb-3" controlId="formBasicSlug">
-                        <Form.Label>Slug</Form.Label>
-                        <Form.Control type="text" value={values.slug} disabled readOnly />
-                    </Form.Group>
-                </Col>
-                <Col md={12}>
-                    <Form.Group className="mb-3" controlId="formBasicDescription">
-                        <Form.Label>Description</Form.Label>
-                        <Form.Control as="textarea" rows={3} value={values.description} disabled readOnly />
-                    </Form.Group>
-                </Col>
-                <Col md={6}>
-                    <Form.Group className="mb-3" controlId="formBasicStatus">
-                        <Form.Label>Status</Form.Label>
-                        <Form.Control
-                            type="text"
-                            value={values.status ? "Active" : "Inactive"}
-                            disabled
-                            readOnly
-                        />
-                    </Form.Group>
-                </Col>
-            </Row>
-        </Form>
+        <DetailView
+            title={type.name}
+            slug={type.slug}
+            badges={data?.data ? [{ label: type.status ? "Active" : "Inactive", tone: type.status ? "success" : "neutral" }] : []}
+            editTo={can("ContactLensType", "edit") ? `/catalogue/contact-lens-type/edit/${id}` : null}
+            groups={[
+                {
+                    title: "Details",
+                    wide: true,
+                    items: [{ label: "Description", value: type.description }],
+                },
+            ]}
+        />
     );
 }

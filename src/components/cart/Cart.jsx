@@ -13,7 +13,7 @@ export default function Cart() {
             <Col>
               <PageHeader
                 titles="Cart"
-                active="Cart"
+                active="Cart List"
                 items={["Home"]}
                 links={["/dashboard"]}
               />

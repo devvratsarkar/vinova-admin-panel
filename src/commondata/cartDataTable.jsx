@@ -10,6 +10,7 @@ import useDebounce from "../hooks/useDebounce";
 import MuiDataTable from "../components/common/MuiDataTable";
 import DateRangeFields from "../components/common/DateRangeFields";
 
+import { DateTimeCell, AmountCell } from "../components/common/tableCells";
 const fieldStyle = { borderColor: '#e8edf3', borderRadius: 10, fontSize: 13, backgroundColor: '#fff' }
 
 function readList(response) {
@@ -115,7 +116,7 @@ export default function CartDataTable() {
       label: "Created At",
       minWidth: 190,
       flex: 0.9,
-      render: (row) => row?.createdAt ? moment(row.createdAt).format("DD-MM-YYYY [at] hh:mm A") : "",
+      render: (row) => <DateTimeCell value={row?.createdAt} />,
     },
     {
       id: "action",

@@ -170,7 +170,7 @@ function AddNewPushNotification() {
     <>
       <Row>
         <Col>
-          <PageHeader titles="Support Desk" active="Add" items={["Home", "Push Notification List"]} links={["/dashboard", "/push-notification"]} />
+          <PageHeader titles="Support Desk" active="Add Push Notification" items={["Home", "Push Notification List"]} links={["/dashboard", "/push-notification"]} />
         </Col>
         <Col className="my-5 text-end">
           <Link to="/push-notification" className="btn btn-success border-sucess" > View All Notification </Link>

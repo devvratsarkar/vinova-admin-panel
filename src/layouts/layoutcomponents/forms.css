@@ -1,0 +1,274 @@
+/*
+ * Add / edit forms: compact multi-column layout, consistent fields and submit button.
+ */
+
+/* Fields flow into one grid: 1, 2, 3 or 4 per line depending on screen width */
+.app .main-container form:has([type="submit"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px 20px;
+  align-content: start;
+}
+
+.app .main-container form:has([type="submit"]) > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-block: 0 !important;
+}
+
+/* Rows made only of fields hand their columns to the grid, so fields can move up */
+.app .main-container form:has([type="submit"]) > .row:not(.d-none):not(:has(> :not(:is(.col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-md-12)))) {
+  display: contents;
+}
+
+.app .main-container form:has([type="submit"]) > .row:not(.d-none):not(:has(> :not(:is(.col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-md-12)))) > * {
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.app .main-container form:has([type="submit"]) > .row:not(.d-none):not(:has(> :not(:is(.col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-md-12)))) > .col-md-12 {
+  grid-column: 1 / -1;
+}
+
+.app .main-container form:has([type="submit"]) > .row:not(.d-none):not(:has(> :not(:is(.col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-md-12)))) > * > .mb-3,
+.app .main-container form:has([type="submit"]) > .row:not(.d-none):not(:has(> :not(:is(.col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-md-12)))) > * > .mb-4,
+.app .main-container form:has([type="submit"]) > .row:not(.d-none):not(:has(> :not(:is(.col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-md-12)))) > .mb-3,
+.app .main-container form:has([type="submit"]) > .row:not(.d-none):not(:has(> :not(:is(.col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-md-12)))) > .mb-4 {
+  margin-bottom: 0 !important;
+}
+
+@media (min-width: 768px) {
+  .app .main-container form:has([type="submit"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1200px) {
+  .app .main-container form:has([type="submit"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1700px) {
+  .app .main-container form:has([type="submit"]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Labels and inputs */
+.app .main-container form:has([type="submit"]) .form-label {
+  margin-bottom: 6px;
+  color: #2b3050;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app .main-container form:has([type="submit"]) :is(input.form-control:not([type="file"]):not([type="color"]), select.form-select, select.form-control),
+.app .main-container form:has([type="submit"]) input.form-control[type="file"],
+.app .main-container form:has([type="submit"]) textarea.form-control {
+  min-height: 44px;
+  border: 1px solid #dfe1ec;
+  border-radius: 10px;
+  font-size: 14px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.app .main-container form:has([type="submit"]) :is(.form-control, .form-select):focus {
+  border-color: var(--shell-accent);
+  box-shadow: 0 0 0 3px rgba(41, 56, 150, 0.12);
+}
+
+.app .main-container form:has([type="submit"]) [class*="-control"]:has([class*="-indicatorContainer"]) {
+  min-height: 44px;
+  border-color: #dfe1ec;
+  border-radius: 10px;
+}
+
+.app .main-container form:has([type="submit"]) :is(p.error, p.text-danger, div.text-danger, .invalid-feedback) {
+  margin: 5px 0 0;
+  font-size: 12px;
+}
+
+/* Submit button, bottom right */
+.app .main-container form:has([type="submit"]) :is(button, input)[type="submit"] {
+  min-width: 160px;
+  width: auto !important;
+  height: 44px;
+  padding: 0 28px;
+  border: 1px solid var(--shell-accent) !important;
+  border-radius: 10px !important;
+  background: var(--shell-accent) !important;
+  color: #fff !important;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(41, 56, 150, 0.24);
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+
+.app .main-container form:has([type="submit"]) :is(button, input)[type="submit"]:only-child {
+  display: block;
+  margin-inline: auto 0 !important;
+}
+
+.app .main-container form:has([type="submit"]) :is(button, input)[type="submit"]:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 10px 22px rgba(41, 56, 150, 0.3);
+}
+
+.app .main-container form:has([type="submit"]) :is(button, input)[type="submit"]:disabled {
+  opacity: 0.65;
+}
+
+/* Separator above the submit area */
+.app .main-container form:has([type="submit"]) > :last-child:has([type="submit"]),
+.app .main-container form:has([type="submit"]) > button[type="submit"]:last-child {
+  margin-top: 6px !important;
+}
+
+.app .main-container form:has([type="submit"]) > :last-child:not(button):has([type="submit"]) {
+  padding-top: 18px;
+  border-top: 1px solid #eaecf4;
+}
+
+/* A submit button placed straight in the grid sits on the right */
+.app .main-container form:has([type="submit"]) > button[type="submit"] {
+  justify-self: end;
+}
+
+.app .main-container form:has([type="submit"]) input.form-control[type="file"] {
+  padding: 6px;
+}
+
+.app .main-container form:has([type="submit"]) input.form-control[type="file"]::file-selector-button {
+  height: 30px;
+  margin: 0 12px 0 0;
+  padding: 0 14px;
+  border: 1px solid #c3c9ee !important;
+  border-radius: 7px;
+  background: var(--shell-accent-soft) !important;
+  color: var(--shell-accent) !important;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app .main-container form:has([type="submit"]) > .row:not(.d-none):not(:has(> :not(:is(.col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-md-12)))) > .col-md-12:has([type="submit"]) {
+  padding-top: 18px !important;
+  border-top: 1px solid #eaecf4;
+}
+
+/* Nested groups of rows, such as the shared SEO fields */
+.app .main-container form:has([type="submit"]) > .row:not(:has(> :not(.row))),
+.app .main-container form:has([type="submit"]) > .row:not(:has(> :not(.row))) > .row:not(:has(> :not(:is(.col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-md-12)))) {
+  display: contents;
+}
+
+.app .main-container form:has([type="submit"]) > .row:not(:has(> :not(.row))) > .row:not(:has(> :not(:is(.col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-md-12)))) > * {
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.app .main-container form:has([type="submit"]) > .row:not(:has(> :not(.row))) > .row:not(:has(> :not(:is(.col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-md-12)))) > .col-md-12 {
+  grid-column: 1 / -1;
+}
+
+.app .main-container form:has([type="submit"]) > .row:has(> .row [name="meta_title"])::before {
+  content: "SEO details";
+  grid-column: 1 / -1;
+  padding-top: 18px;
+  border-top: 1px solid #eaecf4;
+  color: #171a2e;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Save bar stays in reach at the bottom of long forms */
+.app .main-container form:has([type="submit"]) > .row:has(> [type="submit"]) {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  justify-content: flex-end !important;
+  margin-inline: 0 !important;
+  padding: 14px 0;
+  background: #fff;
+  border-top: 1px solid #eaecf4;
+}
+
+.app .main-container form:has([type="submit"]) > .row > [type="submit"] {
+  margin: 0 !important;
+}
+
+/* The old floating button at the top is not needed when there is a bottom one */
+.app .main-container form:has([type="submit"]) .submit_btn:has(~ .submit_btn_full) {
+  display: none !important;
+}
+
+/* A form card inside another card: keep only the inner one */
+.app .main-container .card:has(> .card-body .card form) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.app .main-container .card:has(> .card-body .card form) > .card-body {
+  padding: 0;
+}
+
+.app .main-container .card:has(> .card-body .card form) > .card-body > .row {
+  margin-top: 0 !important;
+}
+
+.app .main-container .card:has(> .card-body form) > .card-header .card-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.app .main-container .card:has(> .card-body form) {
+  border: 1px solid #eaecf4;
+  border-radius: 14px;
+}
+
+/* Checkbox fields look like switches and line up with the inputs beside them */
+.app .main-container form:has([type="submit"]) .form-group > .form-check > .form-check-input[type="checkbox"],
+.app .main-container form:has([type="submit"]) .mb-3 > .form-check > .form-check-input[type="checkbox"],
+.app .main-container form:has([type="submit"]) .mb-3 > input[type="checkbox"] {
+  appearance: none;
+  display: block;
+  position: relative;
+  width: 44px;
+  height: 24px;
+  margin: 8px 0 0;
+  border: 0;
+  border-radius: 999px;
+  background: #d5d8e8 !important;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.app .main-container form:has([type="submit"]) :is(.form-group > .form-check, .mb-3 > .form-check) {
+  padding-left: 0;
+}
+
+.app .main-container form:has([type="submit"]) :is(.form-group > .form-check, .mb-3 > .form-check) > .form-check-input::after,
+.app .main-container form:has([type="submit"]) .mb-3 > input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(20, 28, 82, 0.3);
+  transition: transform 0.15s;
+}
+
+.app .main-container form:has([type="submit"]) :is(.form-group > .form-check, .mb-3 > .form-check) > .form-check-input:checked,
+.app .main-container form:has([type="submit"]) .mb-3 > input[type="checkbox"]:checked {
+  background: var(--shell-accent) !important;
+}
+
+.app .main-container form:has([type="submit"]) :is(.form-group > .form-check, .mb-3 > .form-check) > .form-check-input:checked::after,
+.app .main-container form:has([type="submit"]) .mb-3 > input[type="checkbox"]:checked::after {
+  transform: translateX(20px);
+}

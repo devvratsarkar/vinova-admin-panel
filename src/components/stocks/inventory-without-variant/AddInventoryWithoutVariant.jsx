@@ -98,7 +98,7 @@ export default function AddInventoryWithoutVariant() {
 
   return (
     <>
-      <PageHeader titles="Stocks-Inventory" active={["Add Inventory"]} items={["Home", "Inventory Without Variant List"]} links={["/dashboard", "/stocks/inventory-without-variant"]} />
+      <PageHeader titles="Inventory" active={["Add Inventory"]} items={["Home", "Inventory Without Variant List"]} links={["/dashboard", "/stocks/inventory-without-variant"]} />
       <Row>
         <Col>
           <Card>

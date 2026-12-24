@@ -11,6 +11,8 @@ import { useEditBlogCategoryMutation } from "../../../redux/features/postApiSeco
 import { useGetAllBlogsCategoryQuery, useGetSingleBlogsCategoryQuery } from "../../../redux/features/getApiSecond";
 import SelectWithDragDrop from "../../common/SelectWithDragDrop";
 import SeoForm from "../../seo-page/SeoForm";
+import toast from "react-hot-toast";
+import "../BlogForm.css";
 
 
 export default function EditBlogCategory() {
@@ -126,171 +128,128 @@ export default function EditBlogCategory() {
         }
     }, [isSuccess, cate_data])
 
+    const bannerSrc = values.banner_image instanceof File ? URL.createObjectURL(values.banner_image) : values.banner_image;
+    const err = (name) => (errors[name] && touched[name] ? <p className="bf-form-error">{errors[name]}</p> : null);
+
     return (
         <>
             <Row className="align-items-center">
                 <Col className="text-start">
                     <PageHeader titles="Blog Categories" active={["Edit Blog Category"]} items={["Home", "Blog Categories List"]} links={["/dashboard", "/all-blog-categories"]} />
                 </Col>
-                <Col className="text-end">
-                    <Link to="/all-blog-categories" className="btn btn-success text-white me-3" >View All Categories</Link>
-                </Col>
             </Row>
-            <Row>
-                <Card>
-                    <Card.Body className="add_new_product">
-                        <Form onSubmit={handleSubmit} className="add_category_form">
-                            {isLoading || load && <Loader />}
-                            <Row className="mb-5">
-                                <Col as={Col} md="6">
-                                    <Form.Group>
-                                        <Form.Label>
-                                            Name <span className="required_icon">*</span>
-                                        </Form.Label>
-                                        <Form.Control
-                                            title="text"
-                                            name="category_name"
-                                            onChange={handleCategorySlug}
-                                            onBlur={handleBlur}
-                                            value={values.category_name}
-                                        />
-                                        {errors.category_name && touched.category_name ? (
-                                            <p className={`error`}>{errors.category_name}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                </Col>
-                                <Col as={Col} md="6">
-                                    <Form.Group>
-                                        <Form.Label>
-                                            Slug <span className="required_icon">*</span>
-                                        </Form.Label>
-                                        <Form.Control
-                                            title="text"
-                                            name="slug"
-                                            onChange={handleChange}
-                                            onBlur={handleBlur}
-                                            value={values.slug}
-                                        />
-                                        {errors.slug && touched.slug ? (
-                                            <p className={`error`}>{errors.slug}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                </Col>
-                                <Col as={Col} md="6">
-                                    <Form.Group>
-                                        <Form.Label>
-                                            Parent Category
-                                        </Form.Label>
-                                        <SelectWithDragDrop
-                                            options={options}
-                                            name="parent_category"
-                                            value={values.parent_category}
-                                            onChange={(selectedOptions) =>
-                                                setFieldValue("parent_category", selectedOptions)
-                                            }
-                                            onBlur={handleBlur}
-                                            isMulti
-                                            className="select_box rounded-4"
-                                            isSearchable
-                                            closeMenuOnSelect={false}
-                                        />
-                                        {errors.parent_category && touched.parent_category ? (
-                                            <p className={`error`}>{errors.parent_category}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                </Col>
-                                <Col as={Col} md={6}>
-                                    <Form.Group>
-                                        <Form.Label>Banner Image <span className="text-danger">*</span></Form.Label>
-                                        <Row>
-                                            <Col as={Col} md={3} className="d-flex justify-content-center">
-                                                <div className="selected_img_box">
-                                                    <img src={
-                                                        values.banner_image instanceof File
-                                                            ? URL.createObjectURL(values.banner_image)
-                                                            : values.banner_image
-                                                    } alt="Banner Preview" />
-                                                    <div className="selected_img_icon">
-                                                        <i className="fa fa-close" onClick={() => { setFieldValue('banner_image', null) }}></i>
-                                                    </div>
-                                                </div>
-                                            </Col>
-                                            <Col as={Col} md={9}>
-                                                <Form.Control
-                                                    type="file"
-                                                    name="banner_image"
-                                                    accept=".jpg,.jpeg,.png,.webp"
-                                                    onChange={(e) => {
-                                                        const file = e.target.files[0];
-                                                        if (file && /\.(jpg|jpeg|png|webp)$/i.test(file.name)) {
-                                                            setFieldValue("banner_image", file);
-                                                        } else {
-                                                            toast.error("Invalid file type. Only JPG, JPEG, PNG, and WEBP files are allowed.");
-                                                            e.target.value = null;
-                                                        }
-                                                    }}
-                                                    onBlur={handleBlur}
-                                                />
-                                                {
-                                                    errors.banner_image && touched.banner_image ? (
-                                                        <p className="text-danger">{errors.banner_image}</p>
-                                                    ) : null
-                                                }
-                                            </Col>
-                                        </Row>
-                                    </Form.Group>
-                                </Col>
-                            </Row>
-                            <Row className="mb-4">
-                                <Col as={Col}>
-                                    <Form.Group>
-                                        <Form.Label>
-                                            Description
-                                        </Form.Label>
+            {(isLoading || load) && <Loader />}
+            <Form onSubmit={handleSubmit} className="add_category_form">
+                <div className="bf-hero">
+                    <div>
+                        <h4>Edit blog category</h4>
+                        <small>{values.category_name}</small>
+                    </div>
+                    <Link to="/all-blog-categories" className="btn btn-light">View all categories</Link>
+                </div>
 
-                                        <SunEditor onChange={(content) => setFieldValue("description", content)} onBlur={() => setFieldTouched("description", true)} name="description" setContents={values.description} />
-                                    </Form.Group>
-                                </Col>
-                            </Row>
-                            <Row className="mb-4">
-                                <Col as={Col} md="6">
-                                    <Form.Group>
-                                        <Form.Label>
-                                            Status <span className="required_icon">*</span>
-                                        </Form.Label>
-                                        <Form.Select
-                                            name="status"
-                                            onChange={handleChange}
-                                            onBlur={handleBlur}
-                                            value={values.status}
-                                        >
-                                            <option value={true}>Active</option>
-                                            <option value={false}>Inactive</option>
-                                        </Form.Select>
-                                        {errors.status && touched.status ? (
-                                            <p className={`error`}>{errors.status}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                </Col>
-                            </Row>
-                            <Row>
-                                <SeoForm
-                                    handleChange={handleChange}
-                                    values={values}
-                                    errors={errors}
-                                    handleBlur={handleBlur}
-                                    touched={touched}
-                                    readOnlyStatus={false}
-                    setFieldValue={setFieldValue}
+                <section className="bf-card">
+                    <div className="bf-card-head"><h5>Basic details</h5></div>
+                    <div className="bf-card-body">
+                        <div className="bf-grid">
+                            <Form.Group>
+                                <Form.Label>Name <span className="required_icon">*</span></Form.Label>
+                                <Form.Control title="text" name="category_name" onChange={handleCategorySlug} onBlur={handleBlur} value={values.category_name} />
+                                {err("category_name")}
+                            </Form.Group>
+                            <Form.Group>
+                                <Form.Label>Slug <span className="required_icon">*</span></Form.Label>
+                                <Form.Control title="text" name="slug" onChange={handleChange} onBlur={handleBlur} value={values.slug} />
+                                {err("slug")}
+                            </Form.Group>
+                            <Form.Group>
+                                <Form.Label>Parent category</Form.Label>
+                                <SelectWithDragDrop
+                                    options={options}
+                                    name="parent_category"
+                                    value={values.parent_category}
+                                    onChange={(selectedOptions) => setFieldValue("parent_category", selectedOptions)}
+                                    onBlur={handleBlur}
+                                    isMulti
+                                    className="select_box rounded-4"
+                                    isSearchable
+                                    closeMenuOnSelect={false}
                                 />
-                            </Row>
-                            <Row className="mt-4">
-                                <Button type="submit" className="btn-primary mx-auto w-auto" >Save</Button>
-                            </Row>
-                        </Form>
-                    </Card.Body>
-                </Card>
-            </Row>
+                                {err("parent_category")}
+                            </Form.Group>
+                            <Form.Group>
+                                <Form.Label>Status <span className="required_icon">*</span></Form.Label>
+                                <Form.Select name="status" onChange={handleChange} onBlur={handleBlur} value={values.status}>
+                                    <option value={true}>Active</option>
+                                    <option value={false}>Inactive</option>
+                                </Form.Select>
+                                {err("status")}
+                            </Form.Group>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="bf-card">
+                    <div className="bf-card-head"><h5>Banner image <span className="required_icon">*</span></h5><small>JPG, JPEG, PNG or WEBP</small></div>
+                    <div className="bf-card-body">
+                        <div className="bf-banner">
+                            <div className="bf-banner-preview">
+                                {bannerSrc ? (
+                                    <>
+                                        <img src={bannerSrc} alt="Banner Preview" />
+                                        <button type="button" className="bf-banner-x" aria-label="Remove image" onClick={() => setFieldValue("banner_image", null)}>✕</button>
+                                    </>
+                                ) : "No image"}
+                            </div>
+                            <div className="bf-banner-input">
+                                <Form.Control
+                                    type="file"
+                                    name="banner_image"
+                                    accept=".jpg,.jpeg,.png,.webp"
+                                    onChange={(e) => {
+                                        const file = e.target.files[0];
+                                        if (file && /\.(jpg|jpeg|png|webp)$/i.test(file.name)) {
+                                            setFieldValue("banner_image", file);
+                                        } else {
+                                            toast.error("Invalid file type. Only JPG, JPEG, PNG, and WEBP files are allowed.");
+                                            e.target.value = null;
+                                        }
+                                    }}
+                                    onBlur={handleBlur}
+                                />
+                                {err("banner_image")}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="bf-card">
+                    <div className="bf-card-head"><h5>Description</h5></div>
+                    <div className="bf-card-body">
+                        <SunEditor onChange={(content) => setFieldValue("description", content)} onBlur={() => setFieldTouched("description", true)} name="description" setContents={values.description} />
+                    </div>
+                </section>
+
+                <section className="bf-card">
+                    <div className="bf-card-head"><h5>SEO</h5></div>
+                    <div className="bf-card-body">
+                        <SeoForm
+                            handleChange={handleChange}
+                            values={values}
+                            errors={errors}
+                            handleBlur={handleBlur}
+                            touched={touched}
+                            readOnlyStatus={false}
+                            setFieldValue={setFieldValue}
+                        />
+                    </div>
+                </section>
+
+                <div className="bf-actions">
+                    <Button type="button" variant="light" onClick={() => navigate("/all-blog-categories")}>Cancel</Button>
+                    <Button type="submit" variant="primary" disabled={isLoading || load}>Save category</Button>
+                </div>
+            </Form>
         </>
     );
 }

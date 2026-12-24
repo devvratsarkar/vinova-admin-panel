@@ -7,9 +7,9 @@ export default function Country() {
         <>
             <Row>
                 <Col>
-                    <PageHeader titles="Country" active="CountryList" items={["Home"]} links={["/dashoards"]} />
+                    <PageHeader titles="Country" active="Country List" items={["Home"]} links={["/dashboard"]} />
                 </Col>
-            </Row>,
+            </Row>
             <Row>
                 <Col>
                     <Card>

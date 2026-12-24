@@ -1,10 +1,11 @@
 import React from 'react'
-import { Button, Col, Form, Modal, Row } from 'react-bootstrap'
+import { Button, Modal } from 'react-bootstrap'
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import { closeModal } from '../../redux/slices/allModalSlice';
 import { useGetSingleMediaQuery } from '../../redux/features/MediaEndPoints';
 import Loader from '../../layouts/layoutcomponents/loader';
+import DetailView from '../common/DetailView';
 
 const getMediaId = (item) => item?.id ?? item?._id;
 
@@ -44,27 +45,21 @@ export default function ViewMedia() {
             </Modal.Header>
             <Modal.Body>
                 {isLoading && <Loader />}
-                <Row>
-                    <Col md={12} className="text-center">
-                        <img
-                            src={media?.image}
-                            alt={media?.name || "Media"}
-                            style={{ maxWidth: "100%", maxHeight: "300px" }}
-                        />
-                    </Col>
-                </Row>
-                <Row className="mt-4">
-                    <Col>
-                        <Form.Label>Name</Form.Label>
-                        <Form.Control value={media?.name || ""} disabled />
-                    </Col>
-                </Row>
-                <Row className="mt-3">
-                    <Col>
-                        <Form.Label>Image Path</Form.Label>
-                        <Form.Control value={imagePath} disabled />
-                    </Col>
-                </Row>
+                <div className="text-center mb-3">
+                    <img
+                        src={media?.image}
+                        alt={media?.name || "Media"}
+                        style={{ maxWidth: "100%", maxHeight: "300px" }}
+                    />
+                </div>
+                <DetailView
+                    compact
+                    title={media?.name}
+                    facts={[
+                        { label: "Name", value: media?.name },
+                        { label: "Image Path", value: imagePath },
+                    ]}
+                />
             </Modal.Body>
         </Modal>
     );

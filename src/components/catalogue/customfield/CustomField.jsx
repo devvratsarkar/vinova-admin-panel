@@ -21,7 +21,7 @@ export default function CustomField() {
         <>
             <Row className="align-items-center">
                 <Col>
-                    <PageHeader titles="Catalogue - CustomField" active="Custom Field" items={["Home"]} links={["/dashboard"]} />
+                    <PageHeader titles="Custom Field" active="Custom Field List" items={["Home"]} links={["/dashboard"]} />
                 </Col>
                 <Col className="text-end d-flex justify-content-end gap-2">
                      {

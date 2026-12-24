@@ -1,0 +1,26 @@
+.oe-hero { background: #fff; border: 1px solid #e8edf3; border-radius: 14px; padding: 20px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.oe-avatar { width: 84px; height: 84px; border-radius: 50%; background: #eceffd; color: #2f3a8f; display: grid; place-items: center; font-size: 32px; font-weight: 800; overflow: hidden; flex-shrink: 0; border: 3px solid #fff; box-shadow: 0 0 0 1px #e1e6f0; }
+.oe-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.oe-hero-main { flex: 1; min-width: 240px; }
+.oe-hero-main h3 { margin: 0 0 6px; font-weight: 700; color: #1d2547; }
+.oe-sub { color: #7b84a3; font-size: 13px; margin-top: 8px; }
+.oe-sub b { color: #34406b; }
+.oe-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.oe-badge { font-size: 12px; font-weight: 700; padding: 3px 11px; border-radius: 999px; background: #f1f3f9; color: #4a5378; }
+.oe-badge.success { background: #e3f6ec; color: #16794c; }
+.oe-badge.warning { background: #fff3dc; color: #a15c00; }
+.oe-badge.danger { background: #fdecec; color: #c62828; }
+.oe-badge.accent { background: #eceffd; color: #2f3a8f; }
+.oe-ref { display: inline-flex; align-items: center; gap: 6px; font-family: monospace; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 8px; background: #eff4ff; color: #3b6ef8; border: 1px solid #c7d7fd; }
+.oe-ref button { background: none; border: 0; padding: 0; color: inherit; line-height: 1; }
+.oe-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e8edf3; margin-bottom: 16px; overflow-x: auto; }
+.oe-tab { background: none; border: 0; padding: 10px 16px; font-weight: 600; color: #7b84a3; border-bottom: 2px solid transparent; white-space: nowrap; }
+.oe-tab:hover { color: #1d2547; }
+.oe-tab.active { color: var(--primary-bg-color, #2f3a8f); border-bottom-color: var(--primary-bg-color, #2f3a8f); }
+.oe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start; }
+.oe-facts { margin: 0; display: grid; gap: 0; }
+.oe-facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px dashed #e8edf3; }
+.oe-facts > div:last-child { border-bottom: 0; }
+.oe-facts dt { font-weight: 500; color: #7b84a3; font-size: 13px; margin: 0; }
+.oe-facts dd { margin: 0; font-weight: 600; color: #1d2547; text-align: right; word-break: break-word; }
+.oe-features { margin: 0; padding-left: 18px; text-align: left; font-weight: 500; }

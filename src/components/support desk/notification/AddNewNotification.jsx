@@ -159,7 +159,7 @@ function AddNewNotification() {
       {/* {loadingCategory && <Loader /> || loadingUsers && <Loader />} */}
       <Row>
         <Col>
-          <PageHeader titles="Support Desk" active="Add Email Notification List" items={["Home", "Email Notification List"]} links={["/dashboard", "/support-desk/notification"]} />
+          <PageHeader titles="Support Desk" active="Add Email Notification" items={["Home", "Email Notification List"]} links={["/dashboard", "/support-desk/notification"]} />
         </Col>
         <Col className="my-5 text-end">
           <Link to="/support-desk/notification" className="btn btn-success border-sucess">View All Notification</Link>

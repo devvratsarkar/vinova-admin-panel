@@ -8,7 +8,7 @@ export default function CurrencyExchangeRate() {
         <>
             <Row>
                 <Col as={Col} md={6}>
-                    <PageHeader titles="Currency Exchange Rate" active="Currency Exchange Rate List" items={["Home"]} links={["/dashoards"]} />
+                    <PageHeader titles="Currency Exchange Rate" active="Currency Exchange Rate List" items={["Home"]} links={["/dashboard"]} />
                 </Col>
                 {/* <Col as={Col} md={6} className='d-flex justify-content-end align-items-center gap-3'>
                     <Link className='btn btn-success' to={"/add-currency-exchange-rate"}>Add Currency Exchange Rate</Link>

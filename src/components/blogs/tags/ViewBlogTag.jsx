@@ -1,52 +1,41 @@
 import React from 'react'
-import { Button, Form, Modal, Row } from 'react-bootstrap'
-import { TagsValidationForm } from '../../../commondata/formvalidations';
-import { useFormik } from 'formik';
-import { useSelector } from 'react-redux';
-import { useDispatch } from 'react-redux';
-import { closeModal } from '../../../redux/slices/allModalSlice';
-import Loader from '../../../layouts/layoutcomponents/loader';
-import { useGetAllBlogsTagsQuery } from '../../../redux/features/getApiSecond';
-import { useEditBlogTagMutation } from '../../../redux/features/postApiSecond';
+import { Button, Modal } from 'react-bootstrap'
+import { useDispatch, useSelector } from 'react-redux'
+import { RxCross2 } from 'react-icons/rx'
+import moment from 'moment'
+import { closeModal } from '../../../redux/slices/allModalSlice'
+import '../../orders/OrderDetails.css'
+import '../../affiliate/AffiliateModal.css'
 
 export default function ViewBlogTag() {
     const { isOpen, data } = useSelector((state) => state.allCommonModal)
     const dispatch = useDispatch()
-    const [editBlogTag, { isLoading }] = useEditBlogTagMutation();
-    const { refetch } = useGetAllBlogsTagsQuery()
-    const initialValues = {
-        name: data.name,
-    }
-    const { values, errors, handleBlur, touched, handleChange, handleSubmit, resetForm } = useFormik({
-        initialValues: initialValues,
-        validationSchema: TagsValidationForm,
-        onSubmit: async (values) => {
-          
-        },
-    });
+    const close = () => dispatch(closeModal())
+    const initial = String(data?.name || '#').trim().charAt(0).toUpperCase()
 
     return (
-        <Modal show={isOpen}>
-            <Modal.Header className='bg-primary'>
-                <Modal.Title className='text-white'>View Blog Tag</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-                {isLoading && <Loader />}
-                <Form onSubmit={handleSubmit}>
-                    <Form.Group>
-                        <Form.Label>Name <span className='text-danger'>*</span></Form.Label>
-                        <Form.Control name='name' value={values.name} onChange={handleChange} onBlur={handleBlur} disabled />
-                        {errors.name && touched.name ? (
-                            <p className='text-danger'>{errors.name}</p>
-                        ) : null}
-                    </Form.Group>
-                    <Row className='justify-content-end mt-5 gap-2 px-3'>
-                        <Button className="btn btn-outline-default cancel_button w-auto" variant="" onClick={() => dispatch(closeModal())} >Cancel</Button>
-                        {/* <Button type='submit' className='w-auto' >Save</Button> */}
-                    </Row>
-                </Form>
-            </Modal.Body>
+        <Modal show={isOpen} onHide={close} centered className="am">
+            <div className="am-head">
+                <div>
+                    <h4>Blog tag</h4>
+                    <small>{data?.createdAt ? `Created ${moment(data.createdAt).format('DD MMM YYYY, hh:mm A')}` : ''}</small>
+                </div>
+                <button type="button" className="am-close" aria-label="Close" onClick={close}><RxCross2 /></button>
+            </div>
+            <div className="am-body od">
+                <section className="od-card mb-0">
+                    <div className="od-item" style={{ alignItems: 'center' }}>
+                        <div style={{ width: 52, height: 52, borderRadius: 14, background: '#eceffd', color: '#2f3a8f', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: 22, flexShrink: 0 }}>{initial}</div>
+                        <div className="od-item-info">
+                            <div className="od-item-name">{data?.name || 'N/A'}</div>
+                            <div className="od-item-meta">{data?.slug ? `/${data.slug}` : 'Blog tag'}</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div className="am-foot">
+                <Button variant="light" onClick={close}>Close</Button>
+            </div>
         </Modal>
     )
 }
-

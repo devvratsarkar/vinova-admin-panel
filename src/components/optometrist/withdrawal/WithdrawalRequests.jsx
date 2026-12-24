@@ -9,6 +9,7 @@ import { ListFilters, ListTable, boundFilters, formatDate, indexColumn, readList
 import { catalogueSlice } from '../../../redux/services/catalogueSlice'
 import { exportProps, useExportAction } from '../../../utils/fileDownload'
 import WithdrawalReviewModal from './WithdrawalReviewModal'
+import { DateTimeCell } from '../../common/tableCells'
 
 const STATUSES = [
   { value: 'Pending', label: 'Pending' },
@@ -27,10 +28,21 @@ function amountText(row) {
   return [row?.currency_symbol, value].filter(Boolean).join(' ')
 }
 
+const STATUS_TONE = {
+  completed: { bg: '#e6f6ec', fg: '#1a7f45', dot: '#22a45d' },
+  rejected: { bg: '#fdeaea', fg: '#b42318', dot: '#e5484d' },
+  cancelled: { bg: '#eef1f6', fg: '#475467', dot: '#98a2b3' },
+  pending: { bg: '#fff4e0', fg: '#a15c07', dot: '#f5a524' },
+}
+
 function statusBadge(status) {
-  const key = String(status || '').toLowerCase()
-  const variant = key === 'completed' ? 'success' : key === 'rejected' || key === 'cancelled' ? 'danger' : 'warning'
-  return <span className={`badge bg-${variant}`}>{status || '—'}</span>
+  const tone = STATUS_TONE[String(status || '').toLowerCase()] || STATUS_TONE.pending
+  return (
+    <span className="cell-pill" style={{ background: tone.bg, color: tone.fg }}>
+      <i style={{ background: tone.dot }} />
+      {status || '—'}
+    </span>
+  )
 }
 
 export default function WithdrawalRequests() {
@@ -53,9 +65,9 @@ export default function WithdrawalRequests() {
         const name = account.name || row?.optometrist_name || row?.name || '—'
         const contact = account.phone_number || account.email || ''
         return (
-          <div className="py-1">
-            <div>{name}</div>
-            {contact && <div className="text-muted">{contact}</div>}
+          <div className="cell-stack">
+            <span className="cell-stack-main fw-semibold">{name}</span>
+            {contact && <span className="cell-stack-sub">{contact}</span>}
           </div>
         )
       },
@@ -65,7 +77,7 @@ export default function WithdrawalRequests() {
       label: 'Amount',
       minWidth: 140,
       flex: 0.7,
-      render: (row) => amountText(row),
+      render: (row) => <span className="fw-semibold">{amountText(row)}</span>,
     },
     {
       id: 'bank',
@@ -76,9 +88,9 @@ export default function WithdrawalRequests() {
         const bank = row?.bank
         if (!bank) return row?.bank_id || ''
         return (
-          <div className="py-1">
-            <div>{bank.bank_name}</div>
-            <div className="text-muted">{bank.account_number}</div>
+          <div className="cell-stack">
+            <span className="cell-stack-main">{bank.bank_name}</span>
+            <span className="cell-stack-sub">{bank.account_number}</span>
           </div>
         )
       },
@@ -101,7 +113,7 @@ export default function WithdrawalRequests() {
       label: 'Requested',
       minWidth: 180,
       flex: 0.8,
-      render: (row) => formatDate(row?.createdAt),
+      render: (row) => <DateTimeCell value={row?.createdAt} />,
     },
     {
       id: 'action',
@@ -111,7 +123,7 @@ export default function WithdrawalRequests() {
       sortable: false,
       filterable: false,
       render: (row) => (
-        <div className="action_icon_wrapper">
+        <div className="action_icon_wrapper d-flex justify-content-center">
           <OverlayTrigger placement="top" overlay={<Tooltip>Review</Tooltip>}>
             <Button className="btn btn-icon btn-primary" onClick={() => setSelected(row)}>
               <i className="fe fe-eye"></i>
@@ -127,7 +139,7 @@ export default function WithdrawalRequests() {
       {(isLoading || isFetching) && <Loader />}
       <Row className="align-items-center">
         <Col>
-          <PageHeader titles="Withdrawal Requests" active="Withdrawal Requests" items={['Home']} links={['/dashboard']} />
+          <PageHeader titles="Withdrawal Requests" active="Withdrawal Requests List" items={['Home']} links={['/dashboard']} />
         </Col>
       </Row>
       <Row>

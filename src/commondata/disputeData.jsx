@@ -2,8 +2,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Button, OverlayTrigger, Tooltip, Form } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import moment from "moment";
-import { useDispatch } from "react-redux";
-import { openModal } from "../redux/slices/allModalSlice";
 import { disputeAPIEndPoint, useGetAllDisputesQuery } from "../redux/features/disputeAPIEndPoint";
 import { useExportAction } from "../utils/fileDownload";
 import Loader from "../layouts/layoutcomponents/loader";
@@ -12,6 +10,7 @@ import useDebounce from "../hooks/useDebounce";
 import MuiDataTable from "../components/common/MuiDataTable";
 import DateRangeFields from "../components/common/DateRangeFields";
 
+import { DateTimeCell, AmountCell } from "../components/common/tableCells";
 const fieldStyle = { borderColor: '#e8edf3', borderRadius: 10, fontSize: 13, backgroundColor: '#fff' }
 const DISPUTE_STATUSES = [
   { value: '', label: 'All statuses' },
@@ -30,13 +29,16 @@ function readDisputes(response) {
 }
 
 function statusButton(status) {
-  if (status === "open") return <button className="btn btn-success text-light px-4 text-capitalize" type="button">{status}</button>;
-  if (status === "pending") return <button className="btn btn-warning text-light px-4 text-capitalize" type="button">{status}</button>;
-  return <button className="btn btn-danger text-light px-4 text-capitalize" type="button">{status}</button>;
+  const tone = status === "open" ? ["#e6f6ec", "#1a7f45", "#22a45d"] : status === "pending" ? ["#fff4e0", "#a15c07", "#f5a524"] : ["#eef1f6", "#475467", "#98a2b3"];
+  return (
+    <span className="cell-pill text-capitalize" style={{ background: tone[0], color: tone[1] }}>
+      <i style={{ background: tone[2] }} />
+      {status}
+    </span>
+  );
 }
 
 export const DisputeDataTable = () => {
-  const dispatch = useDispatch();
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [searchTerm, setSearchTerm] = useState("");
@@ -102,40 +104,44 @@ export const DisputeDataTable = () => {
       render: (row) => statusButton(row?.status),
     },
     {
+      id: "replies",
+      label: "Replies",
+      minWidth: 90,
+      sortable: false,
+      render: (row) => (
+        <div className="cell-stack">
+          <span className="cell-stack-main fw-semibold">{row?.reply_count || 0}</span>
+          {row?.last_reply_at ? <span className="cell-stack-sub">{moment(row.last_reply_at).fromNow()}</span> : <span className="cell-stack-sub">No reply yet</span>}
+        </div>
+      ),
+    },
+    {
       id: "date",
       label: "Created At",
       minWidth: 190,
       flex: 1,
-      render: (row) => row?.createdAt ? moment(row.createdAt).format("DD-MM-YYYY [at] hh:mm A") : "",
+      render: (row) => <DateTimeCell value={row?.createdAt} />,
     },
     {
       id: "action",
       label: "Action",
-      width: 160,
+      width: 110,
       align: "center",
       sortable: false,
       filterable: false,
       render: (row) => (
         <div className="action_icon_wrapper d-flex justify-content-center">
-          <OverlayTrigger placement="top" overlay={<Tooltip>View</Tooltip>}>
+          <OverlayTrigger placement="top" overlay={<Tooltip>Open conversation</Tooltip>}>
             <Link to={`/dispute/view-disputes/${getDisputeId(row)}`}>
-              <Button className="btn btn-icon btn-primary me-2">
-                <i className="fe fe-eye"></i>
+              <Button className="btn btn-icon btn-primary">
+                <i className="fe fe-message-square"></i>
               </Button>
             </Link>
-          </OverlayTrigger>
-          <OverlayTrigger placement="top" overlay={<Tooltip>Reply</Tooltip>}>
-            <Button
-              className="btn btn-icon btn-warning border-warning"
-              onClick={() => dispatch(openModal({ componentName: "ReplyDisputeMessage", data: row }))}
-            >
-              <i className="fa fa-mail-reply"></i>
-            </Button>
           </OverlayTrigger>
         </div>
       ),
     },
-  ], [currentPage, pageSize, dispatch]);
+  ], [currentPage, pageSize]);
 
   if (isError && !data) {
     return <Error error_mes={error} />;

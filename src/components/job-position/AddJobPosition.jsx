@@ -92,7 +92,7 @@ export default function AddJobPosition() {
             {isLoading && <Loader />}
             <Row className="align-items-center">
                 <Col className="text-start">
-                    <PageHeader titles="CMS" active="Add New Job Position" items={["Home", "Job Position"]} links={["/dashboard", "/cms/job-positions"]} />
+                    <PageHeader titles="CMS" active="Add Job Position" items={["Home", "Job Positions List"]} links={["/dashboard", "/cms/job-positions"]} />
                 </Col>
             </Row>
             <Row>

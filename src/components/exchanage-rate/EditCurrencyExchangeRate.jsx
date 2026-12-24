@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Card, Col, Form, Row, Button } from 'react-bootstrap';
+import '../blogs/BlogForm.css';
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useFormik } from 'formik';
@@ -92,13 +93,14 @@ export default function EditCurrencyExchangeRate() {
                         titles="Exchange Rate"
                         active="Edit Exchange Rate"
                         items={["Home", "Exchange Rate List"]}
-                        links={["/dashboards", "/currency-exchange-rate-list"]}
+                        links={["/dashboard", "/currency-exchange-rate-list"]}
                     />
                 </Col>
                 <Col md={6}></Col>
             </Row>
             <Row>
                 <Col>
+                    <div className="bf-hero"><div><h4>Edit exchange rate</h4><small>Update the rate between two currencies</small></div></div>
                     <Card>
                         <Card.Body>
                             <Form onSubmit={handleSubmit}>
@@ -173,17 +175,9 @@ export default function EditCurrencyExchangeRate() {
                                     </Form.Group>
                                 </Row>
 
-                                <div className="d-flex justify-content-center gap-2">
-                                    <Link to="/currency-exchange-rate-list" className="btn btn-secondary">
-                                        Cancel
-                                    </Link>
-                                    <Button
-                                        type="submit"
-                                        variant="primary"
-                                        disabled={isLoading}
-                                    >
-                                        {isLoading ? 'Submitting...' : 'Submit'}
-                                    </Button>
+                                <div className="d-flex justify-content-end gap-2 pt-3 border-top">
+                                    <Link to="/currency-exchange-rate-list" className="btn btn-light">Cancel</Link>
+                                    <Button type="submit" variant="primary" disabled={isLoading}>{isLoading ? 'Saving...' : 'Save'}</Button>
                                 </div>
                             </Form>
                         </Card.Body>

@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import Loader from "../../layouts/layoutcomponents/loader";
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
 import { AddInventoryWithVariantSchema } from "../../commondata/formvalidations";
+import "./inventory.css";
 import { useGetProductInventoryVariantQuery, useGetInventoryAttributesQuery, useUpdateInventoryVariantMutation } from "../../redux/features/inventory";
 
 /** Normalize attribute_value to array of IDs (handles objects with _id) */
@@ -228,26 +229,29 @@ const EditInventoryWithVariant = () => {
         <>
             {(isLoading || updateInvntoryLoading) && <Loader />}
             <PageHeader
-                titles="Stock-Inventory"
-                active="Edit"
+                titles="Inventory"
+                active="Edit Inventory"
                 items={['Home', 'Inventory List']}
                 links={["/dashboard", "/stocks/inventory"]}
             />
+            <div className="inv-hero">
+                <div>
+                    <h4>Edit inventory<span className="inv-pill">Size: {ProductData?.size || type}</span></h4>
+                    <small>{allVariants.length} variant{allVariants.length === 1 ? "" : "s"}. Turn on "Out of stock" to lock a variant's fields.</small>
+                </div>
+            </div>
             <Row>
                 <Col xl={12} lg={12}>
-                    <Card>
-                        <Card.Header>
-                            <h4 className="card-title mb-0">Edit Inventory</h4>&nbsp; | <p className="m-3 fw-bold">Size: <span className="text-success">{ProductData?.size}</span></p>
-                        </Card.Header>
-                        <Card.Body>
+                    <div className="inv-card">
+                        <div>
                             <div className="table-responsive">
-                                <Form onSubmit={formik.handleSubmit} encType="multipart/form-data" className="form-custom-width">
-                                    <Table className="variant_form">
-                                        <thead className="border-bottom">
+                                <Form onSubmit={formik.handleSubmit} encType="multipart/form-data">
+                                    <Table className="inv-table inv-edit-table mb-0">
+                                        <thead>
                                             <tr>
                                                 <th>Variant<span className="text-danger">*</span></th>
                                                 <th>Image<span className="text-danger">*</span></th>
-                                                <th>isOutOfStock<span className="text-danger">*</span></th>
+                                                <th>Out of stock</th>
                                                 <th>Sku</th>
                                                 <th>Stock<span className="text-danger">*</span></th>
                                                 <th>MRP($)</th>
@@ -256,8 +260,12 @@ const EditInventoryWithVariant = () => {
                                         </thead>
                                         <tbody>
                                             {allVariants.map((variant, index) => (
-                                                <tr key={index} className="border-bottom">
-                                                    <td style={{ whiteSpace: "pre-line" }}>{getVariantDisplayLabel(variant, allAttributes)}</td>
+                                                <tr key={index} className={formik.values.isOutOfStock[index] ? "is-out" : ""}>
+                                                    <td>
+                                                        <div className="inv-variant">
+                                                            {getVariantDisplayLabel(variant, allAttributes).split("\n").filter(Boolean).map((line, i) => <span key={i}>{line}</span>)}
+                                                        </div>
+                                                    </td>
                                                     <td>
                                                         <Form.Control
                                                             type="file"
@@ -284,7 +292,7 @@ const EditInventoryWithVariant = () => {
                                                             <p className="text-danger">{formik.errors.image[index]}</p>
                                                         ) : null}
                                                         {/* Image Preview */}
-                                                        <div className="d-flex flex-wrap gap-2 mt-2">
+                                                        <div className="d-flex flex-wrap gap-2 mt-2 inv-img-edit-list">
                                                             {Array.isArray(formik.values.image[index]) &&
                                                                 formik.values.image[index].map((img, imgIndex) => {
                                                                     const previewSrc = img instanceof File ? URL.createObjectURL(img) : img;
@@ -337,12 +345,12 @@ const EditInventoryWithVariant = () => {
                                                     </td>
                                                     <td>
                                                         <Form.Check
-                                                            type="checkbox"
+                                                            type="switch"
+                                                            id={`oos-${index}`}
                                                             name={`isOutOfStock[${index}]`}
                                                             checked={formik.values.isOutOfStock[index]}
                                                             onChange={() => handleCheckboxChange(index)}
                                                             onBlur={formik.handleBlur}
-                                                            className="d-flex justify-content-start ps-5 rounded-1"
                                                         />
                                                     </td>
                                                     <td>
@@ -404,13 +412,14 @@ const EditInventoryWithVariant = () => {
                                             ))}
                                         </tbody>
                                     </Table>
-                                    <Row className="justify-content-center mb-4">
-                                        <Button variant="primary" type="submit" className="w-auto">Submit</Button>
-                                    </Row>
+                                    <div className="inv-actions" style={{ borderRadius: 0, border: 0, borderTop: "1px solid #e8edf3", marginTop: 0 }}>
+                                        <Button variant="light" type="button" onClick={() => navigate(-1)}>Cancel</Button>
+                                        <Button variant="primary" type="submit">Save inventory</Button>
+                                    </div>
                                 </Form>
                             </div>
-                        </Card.Body>
-                    </Card>
+                        </div>
+                    </div>
                 </Col>
             </Row>
         </>

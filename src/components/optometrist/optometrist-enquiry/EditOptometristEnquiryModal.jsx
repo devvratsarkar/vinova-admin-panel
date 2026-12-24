@@ -9,6 +9,9 @@ import { EditOptometristEnquiryValidation } from '../../../commondata/formvalida
 import Loader from '../../../layouts/layoutcomponents/loader'
 import { useGetAllMembershipPlansQuery } from '../../../redux/features/membershipPlanAPIEndPoint'
 import { useUpdateOptometristMutation } from '../../../redux/features/optometristEnquiryAPIEndPoint'
+import { RxCross2 } from 'react-icons/rx'
+import '../../affiliate/AffiliateModal.css'
+import '../../inventory-with-variant/inventory.css'
 
 const IRAN_CODE = 'IR'
 const CURRENCY_CODE = 'IRR'
@@ -78,16 +81,20 @@ export default function EditOptometristEnquiryModal() {
     }
 
     return (
-        <Modal show={isOpen} onHide={() => dispatch(closeModal())} centered scrollable>
+        <Modal show={isOpen} onHide={() => dispatch(closeModal())} centered size="lg" className="am">
             {isLoading && <Loader />}
-            <Modal.Header className="justify-content-center mx-2">
-                <Modal.Title as="h4" className="fw-semibold lh-1 my-auto text-center">Edit Optometrist</Modal.Title>
-            </Modal.Header>
-            <Button onClick={() => dispatch(closeModal())} className="btn-close position-absolute end-0 p-3" variant="">
-                <i className="fe fe-x fw-bolder"></i>
-            </Button>
-            <Modal.Body>
-                <Form onSubmit={handleSubmit}>
+            <Form onSubmit={handleSubmit}>
+                <div className="am-head">
+                    <div>
+                        <h4>Edit Optometrist</h4>
+                        <small>{data?.name ? `${data.name}${data?.store_name ? ' · ' + data.store_name : ''}` : ''}</small>
+                    </div>
+                    <button type="button" className="am-close" aria-label="Close" onClick={() => dispatch(closeModal())}><RxCross2 /></button>
+                </div>
+                <div className="am-body" style={{ maxHeight: '68vh', overflowY: 'auto' }}>
+                    <section className="inv-card">
+                        <div className="inv-card-head"><h5>Personal details</h5></div>
+                        <div className="inv-card-body">
                     <Row>
                         <Col md={6}>
                             <Form.Group className="mb-3">
@@ -136,6 +143,11 @@ export default function EditOptometristEnquiryModal() {
                             </Form.Group>
                         </Col>
                     </Row>
+                        </div>
+                    </section>
+                    <section className="inv-card">
+                        <div className="inv-card-head"><h5>Location</h5></div>
+                        <div className="inv-card-body">
                     <Row>
                         <Col md={6}>
                             <Form.Group className="mb-3">
@@ -204,6 +216,11 @@ export default function EditOptometristEnquiryModal() {
                             </Form.Group>
                         </Col>
                     </Row>
+                        </div>
+                    </section>
+                    <section className="inv-card mb-0">
+                        <div className="inv-card-head"><h5>Membership plan</h5></div>
+                        <div className="inv-card-body">
                     <Row>
                         <Col md={6}>
                             <Form.Group className="mb-3">
@@ -229,12 +246,14 @@ export default function EditOptometristEnquiryModal() {
                             </Form.Group>
                         </Col>
                     </Row>
-                    <div className="d-flex justify-content-end gap-2">
-                        <Button variant="light" type="button" onClick={() => dispatch(closeModal())}>Cancel</Button>
-                        <Button variant="primary" type="submit">Save</Button>
-                    </div>
-                </Form>
-            </Modal.Body>
+                        </div>
+                    </section>
+                </div>
+                <div className="am-foot">
+                    <Button variant="light" type="button" onClick={() => dispatch(closeModal())}>Cancel</Button>
+                    <Button variant="primary" type="submit" disabled={isLoading}>{isLoading ? 'Saving...' : 'Save changes'}</Button>
+                </div>
+            </Form>
         </Modal>
     )
 }

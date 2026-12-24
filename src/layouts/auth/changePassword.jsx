@@ -1,13 +1,11 @@
-import React, { useState, Fragment, useEffect } from "react";
-import { Button, Card, Col, Form, Nav, Row, Tab } from "react-bootstrap";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
-import logo from "../../assets/images/brand/logo.png";
+import React, { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
-import { FiEye, FiEyeOff } from "react-icons/fi";
-import { passwordResetSchema, UserLoginSchema } from "../../commondata/formvalidations";
-import Loader from "../../layouts/layoutcomponents/loader";
+import { FiLock } from "react-icons/fi";
+import { passwordResetSchema } from "../../commondata/formvalidations";
 import { publicRequest } from "../../utils/baseApi";
 import toast from "react-hot-toast";
+import { AuthField, AuthHeader, AuthSubmit, BackToLogin } from "./authFields";
 
 function ChangePassword() {
     const location = useLocation()
@@ -16,9 +14,6 @@ function ChangePassword() {
     const userId = queryParams.get("userId");
     const token = queryParams.get("token");
 
-
-    const [showPassword, setShowPassword] = useState(false);
-    const [showConfirmPassword, setConfirmShowPassword] = useState(false);
 
     const [loader, setLoader] = useState(false);
     const navigate = useNavigate()
@@ -33,7 +28,7 @@ function ChangePassword() {
     };
 
 
-    const { values, errors, handleBlur, touched, handleChange, handleSubmit, setValues } =
+    const formik =
         useFormik({
             initialValues: initialValues,
             validationSchema: passwordResetSchema,
@@ -48,112 +43,24 @@ function ChangePassword() {
                     }
                 } catch (error) {
                     setLoader(false)
-                    toast.error(error.response.data.message)
+                    toast.error(error.response?.data?.message || error.message)
                 }
             }
         });
 
-    const togglePasswordVisibility = () => {
-        setShowPassword(!showPassword);
-    };
-
-    const toggleConfirmPasswordVisibility = () => {
-        setConfirmShowPassword(!showConfirmPassword);
-    };
-
     return (
         <>
-            {loader && <Loader />}
-            <Row>
-                <Col lg={4} md={6} sm={8} xs={11} className="d-block mx-auto">
-                    <Card>
-                        <div className="text-center mt-3">
-                            <img
-                                src={logo}
-                                className="header-brand-img"
-                                alt=""
-                            />
-                        </div>
-                        <Card.Body>
-                            <Form onSubmit={handleSubmit}>
-                                <span className="login100-form-title">Reset Password</span>
-
-                                <Row className="mb-3">
-                                    <Form.Group>
-                                        <div className="input-icon">
-                                            <span
-                                                className="input-icon-addon pe-auto"
-                                                style={{ cursor: "pointer" }}
-                                                onClick={togglePasswordVisibility}
-                                            >
-                                                {showPassword ? (
-                                                    <FiEyeOff size={20} />
-                                                ) : (
-                                                    <FiEye size={20} />
-                                                )}
-                                            </span>
-                                            <input
-                                                type={showPassword ? "text" : "password"}
-                                                name="password"
-                                                className="form-control"
-                                                placeholder="Password"
-                                                onChange={handleChange}
-                                                onBlur={handleBlur}
-                                                value={values.password}
-                                            />
-                                        </div>
-                                        {errors.password && touched.password ? (
-                                            <p className={`error`}>{errors.password}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                </Row>
-
-                                <Row className="mb-3">
-                                    <Form.Group>
-                                        <div className="input-icon">
-                                            <span
-                                                className="input-icon-addon pe-auto"
-                                                style={{ cursor: "pointer" }}
-                                                onClick={toggleConfirmPasswordVisibility}
-                                            >
-                                                {showConfirmPassword ? (
-                                                    <FiEyeOff size={20} />
-                                                ) : (
-                                                    <FiEye size={20} />
-                                                )}
-                                            </span>
-                                            <input
-                                                type={showConfirmPassword ? "text" : "password"}
-                                                name="password_confirmation"
-                                                className="form-control"
-                                                placeholder="Confirm Password"
-                                                onChange={handleChange}
-                                                onBlur={handleBlur}
-                                                value={values.password_confirmation}
-                                            />
-                                        </div>
-                                        {errors.password_confirmation && touched.password_confirmation ? (
-                                            <p className={`error`}>{errors.password_confirmation}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                </Row>
-                                <Row className="mb-3 text-end m-0">
-                                </Row>
-
-                                <Row className="mb-3 m-0">
-                                    <Button
-                                        type="submit"
-                                        className="btn btn-primary"
-                                        variant="primary"
-                                    >
-                                        Change Password
-                                    </Button>
-                                </Row>
-                            </Form>
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
+            <AuthHeader icon={FiLock} title="Set a new password">
+                Choose a new password and confirm it below.
+            </AuthHeader>
+            <form onSubmit={formik.handleSubmit} noValidate>
+                <AuthField label="New password" name="password" type="password" icon={FiLock} formik={formik}
+                    placeholder="Enter new password" autoComplete="new-password" autoFocus />
+                <AuthField label="Confirm password" name="password_confirmation" type="password" icon={FiLock} formik={formik}
+                    placeholder="Re-enter new password" autoComplete="new-password" />
+                <AuthSubmit loading={loader} loadingText="Saving...">Change password</AuthSubmit>
+            </form>
+            <BackToLogin />
         </>
     );
 }

@@ -3,7 +3,9 @@ import { Button, Form, Modal } from 'react-bootstrap'
 import moment from 'moment'
 import toast from 'react-hot-toast'
 import { useUpdateAdminOptometristWithdrawalMutation } from '../../../redux/features/optometristEnquiryAPIEndPoint'
+import { RxCross2 } from 'react-icons/rx'
 import { API_BASE_URL } from '../../../utils/config'
+import '../../affiliate/AffiliateModal.css'
 
 const fieldStyle = { borderColor: '#e8edf3', borderRadius: 10, fontSize: 14, background: '#fff' }
 const STATUS_STYLE = {
@@ -127,14 +129,16 @@ export default function WithdrawalReviewModal({ row, onClose }) {
   }
 
   return (
-    <Modal show={Boolean(row)} onHide={onClose} centered scrollable style={{ '--bs-modal-width': '640px' }}>
-      <Modal.Header closeButton className="px-4 py-3" style={{ borderBottom: '1px solid #eef2f7' }}>
-        <Modal.Title as="h4" className="fw-semibold mb-0" style={{ fontSize: '1.15rem' }}>
-          {pending ? 'Review withdrawal' : 'Withdrawal'}
-        </Modal.Title>
-      </Modal.Header>
-      <Modal.Body className="px-4 py-4">
-        <div className="d-flex justify-content-between align-items-start gap-3">
+    <Modal show={Boolean(row)} onHide={onClose} centered className="am">
+      <div className="am-head">
+        <div>
+          <h4>{pending ? 'Review withdrawal' : 'Withdrawal'}</h4>
+          <small>{row?.reference_id ? `Reference ${row.reference_id}` : ''}</small>
+        </div>
+        <button type="button" className="am-close" aria-label="Close" onClick={onClose}><RxCross2 /></button>
+      </div>
+      <div className="am-body">
+        <div className="d-flex justify-content-between align-items-start gap-3 p-3" style={{ background: '#fff', border: '1px solid #e8edf3', borderRadius: 14 }}>
           <div className="d-flex gap-3">
             <span className="d-flex align-items-center justify-content-center fw-semibold flex-shrink-0" style={{ width: 44, height: 44, borderRadius: 12, background: '#eff6ff', color: '#3b82f6' }}>
               {initials(name)}
@@ -155,7 +159,7 @@ export default function WithdrawalReviewModal({ row, onClose }) {
           </div>
         </div>
 
-        <div className="mt-4 p-3" style={{ background: '#f8fafc', border: '1px solid #e8edf3', borderRadius: 12 }}>
+        <div className="mt-3 p-3" style={{ background: '#fff', border: '1px solid #e8edf3', borderRadius: 14 }}>
           <div className="text-muted mb-3" style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>Payout account</div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px 16px' }}>
             <Fact label="Bank" value={bank.bank_name} />
@@ -201,7 +205,7 @@ export default function WithdrawalReviewModal({ row, onClose }) {
         </div>
 
         {pending && (
-          <Form className="mt-4" id="withdrawal-review-form" onSubmit={submit}>
+          <Form className="mt-3 p-3" id="withdrawal-review-form" onSubmit={submit} style={{ background: '#fff', border: '1px solid #e8edf3', borderRadius: 14 }}>
             <div className="text-muted mb-2" style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>Decision</div>
             <div className="d-flex gap-2 mb-3">
               <Choice active={status === 'Completed'} onClick={() => { setStatus('Completed'); setError('') }}>Mark completed</Choice>
@@ -247,8 +251,8 @@ export default function WithdrawalReviewModal({ row, onClose }) {
             {error && <p className="text-danger small mb-0 mt-2">{error}</p>}
           </Form>
         )}
-      </Modal.Body>
-      <Modal.Footer className="px-4 py-3" style={{ borderTop: '1px solid #eef2f7' }}>
+      </div>
+      <div className="am-foot">
         <Button type="button" variant="light" onClick={onClose} disabled={isLoading}>
           {pending ? 'Cancel' : 'Close'}
         </Button>
@@ -257,7 +261,7 @@ export default function WithdrawalReviewModal({ row, onClose }) {
             {isLoading ? 'Saving...' : status === 'Rejected' ? 'Reject withdrawal' : 'Mark completed'}
           </Button>
         )}
-      </Modal.Footer>
+      </div>
     </Modal>
   )
 }

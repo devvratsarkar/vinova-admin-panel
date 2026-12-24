@@ -1,0 +1,75 @@
+/* Buttons beside a page title: "Add ..." and the Trash toggle */
+
+:is(.app .main-container .row:has(> [class*="col"] > div > .page-header) > [class*="col"]:not(:has(.page-header)), .app .page-header .page-options) :is(a, button).btn-success,
+.app .btn.page-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.app .btn.page-action i {
+  margin: 0 !important;
+  font-size: 15px;
+}
+
+/* Add: the main action on the page */
+:is(.app .main-container .row:has(> [class*="col"] > div > .page-header) > [class*="col"]:not(:has(.page-header)), .app .page-header .page-options) :is(a, button).btn-success {
+  color: #fff !important;
+  background: var(--shell-accent) !important;
+  border-color: var(--shell-accent) !important;
+  box-shadow: 0 4px 12px rgba(41, 56, 150, 0.22) !important;
+}
+
+:is(.app .main-container .row:has(> [class*="col"] > div > .page-header) > [class*="col"]:not(:has(.page-header)), .app .page-header .page-options) :is(a, button).btn-success:is([href*="add"], button):not(:has(i, svg))::before {
+  content: "+";
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+:is(.app .main-container .row:has(> [class*="col"] > div > .page-header) > [class*="col"]:not(:has(.page-header)), .app .page-header .page-options) :is(a, button).btn-success:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(41, 56, 150, 0.3) !important;
+}
+
+/* Trash and "back to list": secondary, so outlined */
+.app .btn.page-action--trash {
+  color: #c4281c !important;
+  background: #fff !important;
+  border-color: #f2b8b3 !important;
+}
+
+.app .btn.page-action--trash:is(:hover, :focus-visible) {
+  background: #fef3f2 !important;
+  border-color: #c4281c !important;
+}
+
+.app .btn.page-action--back {
+  color: var(--shell-accent) !important;
+  background: #fff !important;
+  border-color: #c3c9ee !important;
+}
+
+.app .btn.page-action--back:is(:hover, :focus-visible) {
+  background: var(--shell-accent-soft) !important;
+  border-color: var(--shell-accent) !important;
+}
+
+/* Shared data-table cell helpers (components/common/tableCells.jsx) */
+.cell-stack { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-width: 0; max-width: 100%; line-height: 1.2; }
+.cell-stack-main { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell-stack-sub { font-size: 0.74rem; color: #8b93ad; }
+.cell-pill { display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; line-height: 1.6; white-space: nowrap; }
+.cell-pill i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.cell-ellipsis { display: block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

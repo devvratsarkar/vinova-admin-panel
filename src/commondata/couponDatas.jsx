@@ -12,6 +12,7 @@ import { allow } from "./permissions";
 import { catalogueSlice } from "../redux/services/catalogueSlice";
 import { exportProps, useExportAction } from "../utils/fileDownload";
 
+import { DateTimeCell, AmountCell } from "../components/common/tableCells";
 const FILTER_KEYS = ["coupon_type", "status"];
 const TYPES = [
   { value: "fixed", label: "Fixed" },
@@ -60,7 +61,7 @@ export const CouponData = ({ viewingTrash = false }) => {
       label: "Created At",
       minWidth: 180,
       flex: 0.8,
-      render: (row) => row?.createdAt ? moment(row.createdAt).format("DD-MM-YYYY [at] hh:mm A") : "",
+      render: (row) => <DateTimeCell value={row?.createdAt} />,
     },
     {
       id: "status",

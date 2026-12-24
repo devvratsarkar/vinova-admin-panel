@@ -66,8 +66,8 @@ function ListVariantEdit() {
   return (
     <>
       <PageHeader
-        titles="Stock-Inventory"
-        active="Stock / add"
+        titles="Inventory"
+        active="Add Stock"
         items={["Home"]}
       />
       <Row className="row-sm">

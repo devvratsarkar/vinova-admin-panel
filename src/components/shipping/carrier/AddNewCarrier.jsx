@@ -49,7 +49,7 @@ export default function AddNewCarrier() {
     <>
       <Row className="align-items-center">
         <Col>
-          <PageHeader titles="Shipping-Carrier" active="Add New Carrier" items={["Home", "Carrier List"]} links={["/dashboard", "/shipping/carrier"]} />
+          <PageHeader titles="Shipping Carrier" active="Add New Carrier" items={["Home", "Carrier List"]} links={["/dashboard", "/shipping/carrier"]} />
         </Col>
         <Col className="text-end">
           <Link to="/shipping/carrier" className="btn btn-success text-white me-3" > View All Carriers </Link>

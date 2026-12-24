@@ -1,4 +1,4 @@
-import { Card, Row, Col } from "react-bootstrap";
+import { Row, Col } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import useLangTabs from "../../hooks/useLangTabs";
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
@@ -18,17 +18,7 @@ export default function ViewAccessories() {
                 </Col>
             </Row>
 
-            <Row>
-                <Col>
-                    <Card className="custom_tab_wrapper">
-                        <Card.Body>
-                            <Row className="mt-4">
-                                <ViewAccessoriesForm lang={activeTab} />
-                            </Row>
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
+            <ViewAccessoriesForm lang={activeTab} />
         </>
     );
 }

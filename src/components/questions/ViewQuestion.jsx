@@ -1,4 +1,4 @@
-import { Card, Row, Col } from "react-bootstrap";
+import { Row, Col } from "react-bootstrap";
 import useLangTabs from "../../hooks/useLangTabs";
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
 import ViewQuestionForm from "./ViewQuestionForm";
@@ -14,17 +14,7 @@ export default function ViewQuestion() {
                 </Col>
             </Row>
 
-            <Row>
-                <Col>
-                    <Card className="custom_tab_wrapper">
-                        <Card.Body>
-                            <Row className="mt-4">
-                                <ViewQuestionForm lang={activeTab} />
-                            </Row>
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
+            <ViewQuestionForm lang={activeTab} />
         </>
     );
 }

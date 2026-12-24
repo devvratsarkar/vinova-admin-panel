@@ -1,0 +1,149 @@
+/*
+ * Buttons and status labels inside data tables: soft tint with a coloured border.
+ * Covers react-data-table-component, MUI DataGrid and plain <table>.
+ */
+
+/* Action (icon) buttons */
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) .btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  margin: 0 3px !important;
+  padding: 0;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-radius: 9px !important;
+  font-size: 15px;
+  line-height: 1;
+  box-shadow: none !important;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) .btn-icon i {
+  color: inherit !important;
+  margin: 0;
+}
+
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) .btn-icon:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+/* Status buttons such as Paid, Unpaid, Pending */
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) :is(.btn-success, .btn-warning, .btn-danger, .custum-paid-color, .custum-failed-color):not(.btn-icon),
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) .badge:is(.bg-primary, .bg-secondary, .bg-success, .bg-warning, .bg-danger) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  padding: 5px 12px !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  letter-spacing: normal !important;
+  text-transform: capitalize;
+  box-shadow: none !important;
+}
+
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) .btn:disabled {
+  opacity: 0.5;
+}
+
+/* primary */
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) :is(.btn-primary),
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) .badge.bg-primary {
+  color: #293896 !important;
+  background: #eef0fc !important;
+  border-color: #c3c9ee !important;
+}
+
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) :is(.btn-primary):is(:hover, :focus-visible):not(:disabled) {
+  border-color: #293896 !important;
+}
+
+/* secondary */
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) :is(.btn-secondary),
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) .badge.bg-secondary {
+  color: #4b5270 !important;
+  background: #f4f5f9 !important;
+  border-color: #d3d6e3 !important;
+}
+
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) :is(.btn-secondary):is(:hover, :focus-visible):not(:disabled) {
+  border-color: #4b5270 !important;
+}
+
+/* success */
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) :is(.btn-success, .custum-paid-color),
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) .badge.bg-success {
+  color: #15803d !important;
+  background: #ecfdf3 !important;
+  border-color: #a9e3bf !important;
+}
+
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) :is(.btn-success, .custum-paid-color):is(:hover, :focus-visible):not(:disabled) {
+  border-color: #15803d !important;
+}
+
+/* warning */
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) :is(.btn-warning),
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) .badge.bg-warning {
+  color: #b45309 !important;
+  background: #fff8eb !important;
+  border-color: #f5d38e !important;
+}
+
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) :is(.btn-warning):is(:hover, :focus-visible):not(:disabled) {
+  border-color: #b45309 !important;
+}
+
+/* danger */
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) :is(.btn-danger, .custum-failed-color),
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) .badge.bg-danger {
+  color: #c4281c !important;
+  background: #fef3f2 !important;
+  border-color: #f6bdb8 !important;
+}
+
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) :is(.btn-danger, .custum-failed-color):is(:hover, :focus-visible):not(:disabled) {
+  border-color: #c4281c !important;
+}
+
+/*
+ * Line actions up across rows: a three-button-wide block, centred in the column
+ * and filled from the left, so a missing Delete leaves its slot empty.
+ */
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) .action_icon_wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  width: max-content;
+  min-width: 114px; /* three 34px buttons and two gaps */
+  margin-inline: auto;
+}
+
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) .action_icon_wrapper > *,
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) .action_icon_wrapper .btn-icon {
+  margin: 0 !important;
+}
+
+:is(.app .rdt_TableCell, .app .MuiDataGrid-cell, .app .page table td) .action_icon_wrapper a {
+  display: inline-flex;
+}
+
+/*
+ * Data grid: centre whatever buttons a row has, and never be wider than the column
+ * (the three-slot block above is wider than a one-button action column and got clipped).
+ */
+.app .MuiDataGrid-root .MuiDataGrid-cell .action_icon_wrapper {
+  justify-content: center !important;
+  min-width: 0 !important;
+  max-width: 100%;
+  margin-inline: 0 !important;
+}

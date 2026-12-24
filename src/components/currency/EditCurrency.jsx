@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Card, Col, Form, Row, Button } from 'react-bootstrap';
+import '../blogs/BlogForm.css';
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useFormik } from 'formik';
@@ -86,13 +87,14 @@ export default function EditCurrency() {
                         titles="Currency"
                         active="Edit Currency"
                         items={["Home", "Currency List"]}
-                        links={["/dashboards", "/currency-list"]}
+                        links={["/dashboard", "/currency-list"]}
                     />
                 </Col>
                 <Col md={6}></Col>
             </Row>
             <Row>
                 <Col>
+                    <div className="bf-hero"><div><h4>Edit currency</h4><small>Update the currency details</small></div></div>
                     <Card>
                         <Card.Body>
                             <Form onSubmit={handleSubmit}>
@@ -177,13 +179,10 @@ export default function EditCurrency() {
                                     </Form.Group>
                                 </Row>
 
-                                <div className="d-flex justify-content-center gap-2">
-                                    <Button
-                                        type="submit"
-                                        variant="primary"
-                                        disabled={isLoading}
-                                    >
-                                        {isLoading ? 'Submitting...' : 'Submit'}
+                                <div className="d-flex justify-content-end gap-2 pt-3 border-top">
+                                    <Button type="button" variant="light" onClick={() => navigate("/currency-list")}>Cancel</Button>
+                                    <Button type="submit" variant="primary" disabled={isLoading}>
+                                        {isLoading ? 'Saving...' : 'Save'}
                                     </Button>
                                 </div>
                             </Form>

@@ -31,7 +31,7 @@ export default function ContactUsPageForm({ lang }) {
         schema_markup: '',
     };
 
-    const { values, touched, errors, handleSubmit, handleChange, handleBlur, setValues, } = useFormik({
+    const { values, touched, errors, handleSubmit, handleChange, handleBlur, setValues, setFieldValue, } = useFormik({
         initialValues,
         validationSchema: contactValidationSchema,
         onSubmit: async (values) => {

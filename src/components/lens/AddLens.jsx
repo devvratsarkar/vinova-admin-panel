@@ -10,7 +10,7 @@ export default function AddLens() {
         <>
             <Row>
                 <Col>
-                    <PageHeader titles={`Lens quality category (${activeTab?.toUpperCase()})`} active="Add Lens quality category" items={["Home", "Lens quality category List"]} links={["/dashoard", "/catalogue/lenses"]} />
+                    <PageHeader titles={`Lens quality category (${activeTab?.toUpperCase()})`} active="Add Lens quality category" items={["Home", "Lens quality category List"]} links={["/dashboard", "/catalogue/lenses"]} />
                 </Col>
             </Row>
 

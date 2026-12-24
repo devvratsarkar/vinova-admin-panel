@@ -1,139 +1,120 @@
 import React, { useEffect } from "react";
-import { Row, Col, Card, Table } from "react-bootstrap";
+import { Button } from "react-bootstrap";
 import { useNavigate, useParams } from "react-router-dom";
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
+import Loader from "../../layouts/layoutcomponents/loader";
+import { usePermissions } from "../../commondata/usePermissions";
 import { useGetProductInventoryVariantQuery, useGetInventoryAttributesQuery } from "../../redux/features/inventory";
+import "./inventory.css";
 
-/**
- * Builds variant display label as "attribute_name - value_name" for each pair, one per line.
- */
-const getVariantDisplayLabel = (variant, allAttributes) => {
+/** Returns [{attr, value}] pairs describing a variant. */
+const getVariantParts = (variant, allAttributes) => {
   if (Array.isArray(variant?.attributesMapped) && variant.attributesMapped.length > 0) {
-    return variant.attributesMapped
-      .map((item) => {
-        const attrName = item?.attribute?.attribute_name ?? "";
-        const valueName = item?.value?.attribute_name ?? "";
-        return attrName ? `${attrName} - ${valueName}` : valueName;
-      })
-      .filter(Boolean)
-      .join("\n");
+    return variant.attributesMapped.map((item) => ({
+      attr: item?.attribute?.attribute_name ?? "",
+      value: item?.value?.attribute_name ?? "",
+    }));
   }
   if (allAttributes?.length && Array.isArray(variant?.attribute) && Array.isArray(variant?.attribute_value)) {
-    return variant.attribute
-      .map((attrId, index) => {
-        const attribute = allAttributes.find((a) => a._id === attrId);
-        const valueId = variant.attribute_value[index];
-        const valueObj = attribute?.values?.find((v) => v._id === valueId);
-        const attrName = attribute?.attribute_name ?? "";
-        const valueName = valueObj?.attribute_name ?? valueId ?? "";
-        return attrName ? `${attrName} - ${valueName}` : valueName;
-      })
-      .filter(Boolean)
-      .join("\n");
+    return variant.attribute.map((attrId, index) => {
+      const attribute = allAttributes.find((a) => a._id === attrId);
+      const valueId = variant.attribute_value[index];
+      const valueObj = attribute?.values?.find((v) => v._id === valueId);
+      return { attr: attribute?.attribute_name ?? "", value: valueObj?.attribute_name ?? valueId ?? "" };
+    });
   }
-  return variant?.variant ?? "";
+  return variant?.variant ? [{ attr: "", value: variant.variant }] : [];
 };
+
+const num = (v) => (v === undefined || v === null || v === "" ? null : Number(v));
 
 function ViewWithVarient() {
   const { type, id } = useParams();
   const navigate = useNavigate();
+  const { can } = usePermissions();
 
-  const { data, refetch } = useGetProductInventoryVariantQuery({ id: id, type: type });
+  const { data, isLoading, refetch } = useGetProductInventoryVariantQuery({ id, type });
   const { data: attributesData } = useGetInventoryAttributesQuery(id, { skip: !id });
-  const singleProductVariants = data?.data || [];
+  const variants = Array.isArray(data?.data) ? data.data : [];
   const allAttributes = attributesData?.data?.customFields ?? [];
 
+  useEffect(() => { refetch(); }, [refetch]);
 
-  useEffect(() => {
-    refetch()
-  }, [refetch])
+  const totalStock = variants.reduce((sum, v) => sum + (num(v.stock_quantity) || 0), 0);
+  const outCount = variants.filter((v) => v.isOutOfStock || !(num(v.stock_quantity) > 0)).length;
+  const prices = variants.map((v) => num(v.selling_price)).filter((v) => v !== null);
+  const priceRange = prices.length ? (Math.min(...prices) === Math.max(...prices) ? `${Math.min(...prices)}` : `${Math.min(...prices)} – ${Math.max(...prices)}`) : "—";
+  const canEdit = can("InventoryWithVariant", "edit");
 
   return (
     <>
-      <PageHeader titles="Stock-Inventory" active="view" items={['Home', 'Inventory List']} links={["/dashboard", () => navigate(-1)]} />
-      <Row className="row-sm">
-        <Col lg={12}>
-          <Card>
-            <Card.Header>
-              <Card.Title as="h3">View Inventory</Card.Title>&nbsp;|&nbsp;<p className="fw-bold">Size : &nbsp; <span className="text-success">{type}</span></p>
-            </Card.Header>
-            <Card.Body>
-              <div className="table-responsive inventory_with_variant_form">
-                <form>
-                  <Table className="variant_form">
-                    <thead className="border-bottom">
-                      <tr>
-                        <th>Variant<span className="text-danger">*</span></th>
-                        <th>Image<span className="text-danger">*</span></th>
-                        <th>Sku<span className="text-danger">*</span></th>
-                        <th>Stock<span className="text-danger">*</span></th>
-                        <th>MRP($)<span className="text-danger">*</span></th>
-                        <th>Selling Price($)<span className="text-danger">*</span></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {singleProductVariants.map((variant, indec) => (
-                        <tr key={indec} className="border-bottom">
-                          <td className="variant_field" style={{ whiteSpace: "pre-line" }}>
-                            {getVariantDisplayLabel(variant, allAttributes)}
-                          </td>
-                          <td className="add_variant_image_field">
-                            <div className="d-flex flex-wrap gap-1">
-                              {Array.isArray(variant.image)
-                                ? variant.image.map((img, i) => (
-                                    <img key={i} src={img} alt="variant" width={50} height={50} style={{ objectFit: "cover", borderRadius: "4px", border: "1px solid #ddd" }} />
-                                  ))
-                                : variant.image
-                                  ? <img src={variant.image} alt="variant" width={50} height={50} style={{ objectFit: "cover", borderRadius: "4px", border: "1px solid #ddd" }} />
-                                  : <span className="text-muted">—</span>}
+      <PageHeader titles="Inventory" active="View Inventory" items={["Home", "Inventory List"]} links={["/dashboard", () => navigate(-1)]} />
+      {isLoading ? <Loader /> : (
+        <>
+          <div className="inv-hero">
+            <div>
+              <h4>Inventory<span className="inv-pill">Size: {type}</span></h4>
+              <small>{variants.length} variant{variants.length === 1 ? "" : "s"} for this size</small>
+            </div>
+            <div className="inv-hero-actions">
+              <Button variant="light" onClick={() => navigate(-1)}>Back</Button>
+              {canEdit && <Button variant="primary" onClick={() => navigate(`/inventor/edit-invertory-with-varient/${type}/${id}`)}><i className="fe fe-edit me-1"></i>Edit inventory</Button>}
+            </div>
+          </div>
+
+          <div className="inv-stats">
+            <div className="inv-stat"><span>Variants</span><strong>{variants.length}</strong></div>
+            <div className="inv-stat"><span>Total stock</span><strong>{totalStock}</strong></div>
+            <div className={`inv-stat ${outCount ? "bad" : ""}`}><span>Out of stock</span><strong>{outCount}</strong></div>
+            <div className="inv-stat"><span>Selling price ($)</span><strong>{priceRange}</strong></div>
+          </div>
+
+          <div className="inv-card">
+            <div className="inv-card-head"><h5>Variants</h5></div>
+            {variants.length === 0 ? (
+              <div className="inv-card-body text-muted">No variants added</div>
+            ) : (
+              <div className="table-responsive">
+                <table className="inv-table">
+                  <thead><tr><th>Variant</th><th>Images</th><th>SKU</th><th>Stock</th><th>Price ($)</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {variants.map((variant, index) => {
+                      const images = (Array.isArray(variant.image) ? variant.image : [variant.image]).filter(Boolean);
+                      const stock = num(variant.stock_quantity);
+                      const out = variant.isOutOfStock || !(stock > 0);
+                      const mrp = num(variant.mrp);
+                      const sell = num(variant.selling_price);
+                      return (
+                        <tr key={variant._id || index} className={out ? "is-out" : ""}>
+                          <td>
+                            <div className="inv-variant">
+                              {getVariantParts(variant, allAttributes).map((p, i) => (
+                                <span key={i}>{p.attr ? <>{p.attr}: <b>{p.value}</b></> : <b>{p.value}</b>}</span>
+                              ))}
                             </div>
                           </td>
-                          <td className="boxed-content">
-                            <input
-                              type="text"
-                              defaultValue={variant.sku}
-                              name={`sku_${variant._id}`}
-                              readOnly
-                              className="variant_input_field"
-                            />
+                          <td>
+                            <div className="inv-thumbs">
+                              {images.length ? images.map((img, i) => <img key={i} src={img} alt="variant" />) : <span className="text-muted">—</span>}
+                            </div>
                           </td>
-                          <td className="boxed-content">
-                            <input
-                              type="number"
-                              defaultValue={variant.stock_quantity}
-                              name={`stock_quantity_${variant._id}`}
-                              readOnly
-                              className="variant_input_field"
-                            />
+                          <td>{variant.sku || "—"}</td>
+                          <td><span className={`inv-stock ${stock === 0 ? "zero" : stock !== null && stock <= 5 ? "low" : ""}`}>{stock ?? "—"}</span></td>
+                          <td className="inv-price">
+                            <strong>{sell ?? "—"}</strong>
+                            {mrp !== null && sell !== null && mrp > sell && <s>{mrp}</s>}
                           </td>
-                          <td className="boxed-content">
-                            <input
-                              type="number"
-                              defaultValue={variant.mrp}
-                              name={`mrp_${variant._id}`}
-                              readOnly
-                              className="variant_input_field"
-                            />
-                          </td>
-                          <td className="boxed-content">
-                            <input
-                              type="number"
-                              defaultValue={variant.selling_price}
-                              name={`selling_price_${variant._id}`}
-                              readOnly
-                              className="variant_input_field"
-                            />
-                          </td>
+                          <td><span className={`inv-pill ${out ? "bad" : "ok"} ms-0`}>{out ? "Out of stock" : "In stock"}</span></td>
                         </tr>
-                      ))}
-                    </tbody>
-                  </Table>
-                </form>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
+            )}
+          </div>
+        </>
+      )}
     </>
   );
 }

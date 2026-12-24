@@ -47,7 +47,7 @@ const baseQueryWithAuth = async (args, api, extraOptions) => {
 export const catalogueSlice = createApi({
     reducerPath: 'catalogueSlice',
     baseQuery: baseQueryWithAuth,
-    tagTypes: ['MediaList', 'StaffList', 'RolesList', 'Orders', 'HtoOrders', 'MembershipPlans', 'Optometrists', 'OptometristWithdrawals', 'Wishlist', 'CustomFieldValues', 'Frames', 'DeletedFrames', 'Categories', 'DeletedCategories', 'Brands', 'DeletedBrands', 'Lenses', 'DeletedLenses', 'Filters', 'DeletedFilters', 'LensColors', 'DeletedLensColors', 'LensThickness', 'DeletedLensThickness', 'CustomFields', 'DeletedCustomFields', 'Coupons', 'DeletedCoupons', 'Questions', 'DeletedQuestions', 'Materials', 'ContactLensTypes', 'Inventory', 'DeletedInventory', 'InventoryWithoutVariant', 'DeletedInventoryWithoutVariant', 'ContactLenses', 'DeletedContactLenses', 'Accessories', 'DeletedAccessories'],
+    tagTypes: ['MediaList', 'StaffList', 'RolesList', 'Orders', 'HtoOrders', 'MembershipPlans', 'Optometrists', 'OptometristWithdrawals', 'Wishlist', 'CustomFieldValues', 'Frames', 'DeletedFrames', 'Categories', 'DeletedCategories', 'Brands', 'DeletedBrands', 'Lenses', 'DeletedLenses', 'Filters', 'DeletedFilters', 'LensColors', 'DeletedLensColors', 'LensThickness', 'DeletedLensThickness', 'CustomFields', 'DeletedCustomFields', 'Coupons', 'DeletedCoupons', 'Questions', 'DeletedQuestions', 'Materials', 'Faqs', 'Disputes', 'DisputeThread', 'ContactLensTypes', 'Inventory', 'DeletedInventory', 'InventoryWithoutVariant', 'DeletedInventoryWithoutVariant', 'ContactLenses', 'DeletedContactLenses', 'Accessories', 'DeletedAccessories'],
     endpoints: builder => ({}),
 });
 

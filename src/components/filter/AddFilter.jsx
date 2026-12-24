@@ -10,7 +10,7 @@ export default function AddFilter() {
         <>
             <Row>
                 <Col>
-                    <PageHeader titles={`Coating (${activeTab?.toUpperCase()})`} active="Add Coating" items={["Home", "Coating List"]} links={["/dashoard", "/catalogue/lens-type"]} />
+                    <PageHeader titles={`Coating (${activeTab?.toUpperCase()})`} active="Add Coating" items={["Home", "Coating List"]} links={["/dashboard", "/catalogue/lens-type"]} />
                 </Col>
             </Row>
 

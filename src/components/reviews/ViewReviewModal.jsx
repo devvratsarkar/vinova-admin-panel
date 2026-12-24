@@ -1,90 +1,79 @@
 import React from "react";
-import { Button, Modal, Table } from "react-bootstrap";
-import Box from "@mui/material/Box";
+import { Button, Modal } from "react-bootstrap";
+import { RxCross2 } from "react-icons/rx";
 import Rating from "@mui/material/Rating";
 import { useDispatch, useSelector } from "react-redux";
 import { closeModal } from "../../redux/slices/allModalSlice";
 import { formatDate } from "../common/ListFilters";
+import productImage from "../../assets/images/dashboard/inventory.png";
+import "../orders/OrderDetails.css";
+import "../affiliate/AffiliateModal.css";
+import "../inventory-with-variant/inventory.css";
 
 function customerName(row) {
   return row?.user_id?.name || row?.customer_name || (row?.guest_user ? "Guest" : "N/A");
 }
 
 function statusClass(status) {
-  const normalized = (status ?? "").toString().toLowerCase();
-  if (normalized === "approved" || normalized === "success") return "bg-success";
-  if (normalized === "rejected") return "bg-danger";
-  if (normalized === "pending") return "bg-warning text-dark";
-  return "bg-secondary";
+  const s = (status ?? "").toString().toLowerCase();
+  if (s === "approved" || s === "success") return "ok";
+  if (s === "rejected") return "bad";
+  if (s === "pending") return "warn";
+  return "";
 }
 
 export default function ViewReviewModal() {
   const dispatch = useDispatch();
   const { isOpen, data } = useSelector((state) => state.allCommonModal);
   const close = () => dispatch(closeModal());
+  const product = data?.product_id;
+  const rating = Number(data?.star_rating) || 0;
 
   return (
-    <Modal show={isOpen} onHide={close} size="lg">
-      <Modal.Header className="bg-primary">
-        <Modal.Title as="h4" className="fw-semibold lh-1 my-auto text-white w-100 text-center">
-          Review Details
-        </Modal.Title>
-        <Button onClick={close} className="btn-close text-white" variant="">
-          <i className="fe fe-x"></i>
-        </Button>
-      </Modal.Header>
-      <Modal.Body>
+    <Modal show={isOpen} onHide={close} centered className="am">
+      <div className="am-head">
+        <div>
+          <h4>Review Details</h4>
+          <small>{data?.createdAt ? formatDate(data.createdAt) : ""}</small>
+        </div>
+        <button type="button" className="am-close" aria-label="Close" onClick={close}><RxCross2 /></button>
+      </div>
+
+      <div className="am-body od">
         {data && (
-          <Table striped bordered hover responsive className="mb-0">
-            <tbody>
-              <tr>
-                <td className="fw-bold" style={{ width: 160 }}>Product</td>
-                <td>
-                  <div className="d-flex align-items-center gap-3">
-                    {data?.product_id?.featured_image ? (
-                      <img src={data.product_id.featured_image} alt={data?.product_id?.name || "Product"} height={56} />
-                    ) : null}
-                    <span>{data?.product_id?.name || "N/A"}</span>
+          <>
+            <section className="od-card">
+              <div className="od-item">
+                <div className="od-item-img">
+                  <img src={product?.featured_image || productImage} alt={product?.name || "Product"} onError={(e) => { e.currentTarget.src = productImage; }} />
+                </div>
+                <div className="od-item-info">
+                  <div className="od-item-name">{product?.name || "N/A"}</div>
+                  <div className="od-item-meta">{data?.type || "—"}</div>
+                </div>
+                <span className={`inv-pill ${statusClass(data?.status)} ms-0 text-capitalize`} style={{ alignSelf: "center", height: "fit-content", whiteSpace: "nowrap", padding: "4px 12px", marginLeft: "auto" }}>{data?.status || "N/A"}</span>
+              </div>
+            </section>
+
+            <section className="od-card">
+              <div className="od-card-body">
+                <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                  <div className="d-flex align-items-center gap-2">
+                    <Rating name="read-only" value={rating} readOnly />
+                    <strong>{rating}/5</strong>
                   </div>
-                </td>
-              </tr>
-              <tr>
-                <td className="fw-bold">Customer</td>
-                <td>{customerName(data)}</td>
-              </tr>
-              <tr>
-                <td className="fw-bold">Rating</td>
-                <td>
-                  <Box>
-                    <Rating name="read-only" size="small" value={data?.star_rating || 0} readOnly />
-                  </Box>
-                </td>
-              </tr>
-              <tr>
-                <td className="fw-bold">Review</td>
-                <td style={{ whiteSpace: "pre-wrap" }}>{data?.text || "N/A"}</td>
-              </tr>
-              <tr>
-                <td className="fw-bold">Status</td>
-                <td>
-                  <span className={`badge rounded-pill ${statusClass(data?.status)}`}>{data?.status || "N/A"}</span>
-                </td>
-              </tr>
-              <tr>
-                <td className="fw-bold">Type</td>
-                <td>{data?.type || "N/A"}</td>
-              </tr>
-              <tr>
-                <td className="fw-bold">Created At</td>
-                <td>{formatDate(data?.createdAt) || "N/A"}</td>
-              </tr>
-            </tbody>
-          </Table>
+                  <div className="text-muted small">by <b className="text-dark">{customerName(data)}</b></div>
+                </div>
+                <p className="mb-0" style={{ whiteSpace: "pre-wrap", lineHeight: 1.6, color: "#34406b" }}>{data?.text || "No review text."}</p>
+              </div>
+            </section>
+          </>
         )}
-      </Modal.Body>
-      <Modal.Footer>
-        <Button variant="secondary" onClick={close}>Close</Button>
-      </Modal.Footer>
+      </div>
+
+      <div className="am-foot">
+        <Button variant="light" onClick={close}>Close</Button>
+      </div>
     </Modal>
   );
 }

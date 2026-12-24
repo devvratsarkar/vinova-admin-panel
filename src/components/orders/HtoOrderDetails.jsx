@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from "react";
-import { Row, Col, Dropdown, Button, Form, Card } from "react-bootstrap";
+import React from "react";
+import { Row, Col, Button, Form } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
 import HtoOrderDetailsData from "./HtoOrderDetailsData";
+import { ORDER_STATUS } from "./OrderDetailsData";
+import "./OrderDetails.css";
 import CustomerDetails from "./CustomerDetails";
 import { useGetHtoOrderQuery, useUpdateHtoOrderStatusMutation } from "../../redux/features/ordersAPIEndPoint";
 import Loader from "../../layouts/layoutcomponents/loader";
@@ -64,33 +66,6 @@ export default function HtoOrderDetails() {
     },
   });
 
-  const [orderHistory, setOrderHistory] = useState(false);
-  const [orderSections, setOrderSections] = useState([
-    { value: "Order Action", order: 1 },
-    { value: "Order History", order: 2 },
-    { value: "Customer Details", order: 3 },
-  ]);
-
-  useEffect(() => {
-    const savedOrderSections = localStorage.getItem("htoOrderSections");
-    if (savedOrderSections) {
-      setOrderSections(JSON.parse(savedOrderSections));
-    }
-  }, []);
-
-  const handleSectionOrderChange = (index, direction) => {
-    const newOrderSections = [...orderSections];
-    const newIndex = index + direction;
-
-    if (newIndex >= 0 && newIndex < newOrderSections.length) {
-      const temp = newOrderSections[newIndex];
-      newOrderSections[newIndex] = newOrderSections[index];
-      newOrderSections[index] = temp;
-      setOrderSections(newOrderSections);
-      localStorage.setItem("htoOrderSections", JSON.stringify(newOrderSections));
-    }
-  };
-
   return (
     <>
       {(loading || isLoading || isFetching) && <Loader />}
@@ -101,117 +76,68 @@ export default function HtoOrderDetails() {
               <PageHeader
                 titles="HTO Orders"
                 active="HTO Order Details"
-                items={["Home", "HTO Orders"]}
+                items={["Home", "HTO Order List"]}
                 links={["/dashboard", "/hto-orders"]}
               />
             </Col>
           </Row>
         </Col>
       </Row>
-      <Form onSubmit={formikStatus.handleSubmit}>
+      <Form onSubmit={formikStatus.handleSubmit} className="od">
         <Row>
-          <Col as={Col} xl={8} lg={7} md={12} sm={12} xs={12}>
-            <HtoOrderDetailsData singleOrder={singleOrder} showOrderEdit={showOrderEdit} formik={formikStatus} />
+          <Col xl={8} lg={7} md={12}>
+            <HtoOrderDetailsData singleOrder={singleOrder} />
           </Col>
-          <Col as={Col} xl={4} lg={5} md={12} sm={12} xs={12}>
-            {orderSections.map((section, index) => (
-              <div key={index}>
-                {section.value === "Order Action" && (
-                  <div className="order_details_row">
-                    {showOrderEdit && (
-                      <Dropdown className="btn-group mb-2">
-                        <Dropdown.Toggle
-                          type="button"
-                          className="btn custom_border_color dropdown-toggle bg-white custom_dropdown"
-                          variant=""
-                          title="Action"
-                        >
-                          {section.value}
-                        </Dropdown.Toggle>
-                        <Dropdown.Menu className="w-100">
-                          <Dropdown.Item>
-                            <Link
-                              to={`/notification/add-notification`}
-                              state={{ order_data: singleOrder }}
-                            >
-                              Resend Order Notification
-                            </Link>
-                          </Dropdown.Item>
-                        </Dropdown.Menu>
-                      </Dropdown>
-                    )}
-                    <div className="order_details_keys">
-                      <i className="fa fa-angle-up" onClick={() => handleSectionOrderChange(index, -1)}></i>
-                      <i className="fa fa-angle-down" onClick={() => handleSectionOrderChange(index, 1)}></i>
+          <Col xl={4} lg={5} md={12}>
+            {showOrderEdit && (
+              <section className="od-card">
+                <div className="od-card-head"><h3><i className="fe fe-refresh-cw"></i>Update Status</h3></div>
+                <div className="od-card-body">
+                  <Form.Label className="small text-muted mb-1">Order status</Form.Label>
+                  <Form.Select name="status" value={formikStatus.values.status} onChange={formikStatus.handleChange} onBlur={formikStatus.handleBlur}>
+                    {Object.entries(ORDER_STATUS).map(([value, info]) => (
+                      <option key={value} value={value}>{info.label}</option>
+                    ))}
+                  </Form.Select>
+                  {formikStatus.errors.status && formikStatus.touched.status && <p className="error mb-0 mt-1">{formikStatus.errors.status}</p>}
+
+                  {["rejected", "hold", "cancelled"].includes(formikStatus.values.status) && (
+                    <div className="od-reason">
+                      <Form.Label className="small text-muted mb-1">Reason for rejection / hold / cancellation</Form.Label>
+                      <Form.Control as="textarea" rows={3} name="remarks" value={formikStatus.values.remarks} onChange={formikStatus.handleChange} onBlur={formikStatus.handleBlur} />
+                      {formikStatus.errors.remarks && formikStatus.touched.remarks && <p className="error mb-0 mt-1">{formikStatus.errors.remarks}</p>}
                     </div>
-                  </div>
-                )}
-                {section.value === "Order History" && (
-                  <div className="order_details_row">
-                    <Button
-                      className="btn btn-outline-default custom_border_color bg-white w-100 mb-2 text-start"
-                      variant=""
-                      onClick={() => setOrderHistory(!orderHistory)}
-                    >
-                      {section.value}
-                    </Button>
-                    <div className="order_details_keys">
-                      <i className="fa fa-angle-up" onClick={() => handleSectionOrderChange(index, -1)}></i>
-                      <i className="fa fa-angle-down" onClick={() => handleSectionOrderChange(index, 1)}></i>
-                    </div>
-                    {orderHistory && (
-                      <Card>
-                        <Card.Header>Order History</Card.Header>
-                        <Card.Body className="p-4">
-                          {singleOrder?.orderStatusHistory?.length > 0 ? (
-                            singleOrder.orderStatusHistory.map((item, index) => (
-                              <Row className="mb-3" key={index}>
-                                <Col as={Col} className="order_history mx-3">
-                                  <p>{item?.message}</p>
-                                </Col>
-                                <Row className="mt-1 g-2 px-3">
-                                  <Col
-                                    as={Col}
-                                    xs={12}
-                                    sm={7}
-                                    md={4}
-                                    lg={9}
-                                    className="order_history_author_text"
-                                  >
-                                    <p>{item?.createdBy ? `(${item?.createdBy?.name})` : ""}</p>
-                                    <p>{item?.createdAt}</p>
-                                  </Col>
-                                </Row>
-                              </Row>
-                            ))
-                          ) : (
-                            <p>No order status history available.</p>
-                          )}
-                        </Card.Body>
-                      </Card>
-                    )}
-                  </div>
-                )}
-                {section.value === "Customer Details" && (
-                  <div className="order_details_row">
-                    <CustomerDetails singleOrder={singleOrder} />
-                    <div className="order_details_keys">
-                      <i className="fa fa-angle-up" onClick={() => handleSectionOrderChange(index, -1)}></i>
-                      <i className="fa fa-angle-down" onClick={() => handleSectionOrderChange(index, 1)}></i>
-                    </div>
-                  </div>
+                  )}
+
+                  <Button type="submit" className="w-100 mt-3" disabled={formikStatus.values.status === singleOrder?.status}>
+                    Update Status
+                  </Button>
+                  <Link to="/notification/add-notification" state={{ order_data: singleOrder }} className="btn btn-outline-primary w-100 mt-2">
+                    Resend Order Notification
+                  </Link>
+                </div>
+              </section>
+            )}
+
+            <CustomerDetails singleOrder={singleOrder} />
+
+            <section className="od-card">
+              <div className="od-card-head"><h3><i className="fe fe-clock"></i>Order History</h3></div>
+              <div className="od-card-body">
+                {singleOrder?.orderStatusHistory?.length > 0 ? (
+                  <ul className="od-timeline">
+                    {singleOrder.orderStatusHistory.map((item, index) => (
+                      <li key={index}>
+                        <p>{item?.message}</p>
+                        <small>{[item?.createdBy?.name, item?.createdAt].filter(Boolean).join(" · ")}</small>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-muted mb-0">No order status history available.</p>
                 )}
               </div>
-            ))}
-            {showOrderEdit && (
-              <Button
-                type="submit"
-                className="w-100 mb-4"
-                disabled={formikStatus.values.status === singleOrder?.status}
-              >
-                Update
-              </Button>
-            )}
+            </section>
           </Col>
         </Row>
       </Form>

@@ -145,11 +145,9 @@ const Sidebar = () => {
         onMouseLeave={() => document.querySelector(".app")?.classList.remove("sidenav-toggled-open")}
       >
         <div className="header side-header">
-          <Link to="/dashboard" className="header-brand1 d-grid align-items-center">
-            <img src="/vinova_logo.png" className="header-brand-img desktop-logo" alt="Vinova" />
-            <img src="/vinova_logo.png" className="header-brand-img toggle-logo" alt="" />
-            <img src="/vinova_logo.png" className="header-brand-img light-logo" alt="" />
-            <img src="/vinova_logo.png" className="header-brand-img light-logo-testing" alt="" />
+          <Link to="/dashboard" className="vinova-sidebar__brand" aria-label="VINOVA dashboard">
+            <img src="/vinova_logo.png" className="vinova-sidebar__logo" alt="Vinova" />
+            <span className="vinova-sidebar__mark" />
           </Link>
         </div>
 
@@ -157,6 +155,9 @@ const Sidebar = () => {
           <ul className="side-menu" id="sidebar-main">
             {menuSource.map((group, groupIndex) => (
               <Fragment key={group.menutitle || groupIndex}>
+                {group.menutitle && group.Items.some((item) => shouldShowMenuItem(item)) && (
+                  <li className="vinova-sidebar__group" aria-hidden="true">{group.menutitle}</li>
+                )}
                 {group.Items.map((menuItem, itemIndex) => {
                   if (!shouldShowMenuItem(menuItem)) return null;
                   const itemKey = `${groupIndex}-${menuItem.title}-${itemIndex}`;
@@ -196,7 +197,7 @@ const Sidebar = () => {
                       >
                         <i className={`side-menu__icon fe fe-${menuItem.icon}`}></i>
                         <span className="side-menu__label">{menuItem.title}</span>
-                        <i className={`angle fe ${open ? "fe-chevron-down" : "fe-chevron-right"}`}></i>
+                        <i className="angle fe fe-chevron-right"></i>
                       </button>
                       {open && (
                         <ul className="slide-menu">

@@ -17,9 +17,11 @@ export const disputeAPIEndPoint = catalogueSlice.injectEndpoints({
                     ...(params.limit && { limit: params.limit }),
                 },
             }),
+            providesTags: ["Disputes"],
         }),
         getDisputeMessages: builder.query({
             query: (id) => `/get-dispute-messages/${id}`,
+            providesTags: (result, error, id) => [{ type: "DisputeThread", id: String(id) }],
         }),
         updateDisputeStatus: builder.mutation({
             query: ({ id, status }) => ({
@@ -27,6 +29,7 @@ export const disputeAPIEndPoint = catalogueSlice.injectEndpoints({
                 method: "PUT",
                 body: { status },
             }),
+            invalidatesTags: (result, error, { id }) => ["Disputes", { type: "DisputeThread", id: String(id) }],
         }),
         sendDisputeMessage: builder.mutation({
             query: (body) => ({
@@ -34,6 +37,7 @@ export const disputeAPIEndPoint = catalogueSlice.injectEndpoints({
                 method: "POST",
                 body,
             }),
+            invalidatesTags: (result, error, { disputeId }) => ["Disputes", { type: "DisputeThread", id: String(disputeId) }],
         }),
     }),
 });

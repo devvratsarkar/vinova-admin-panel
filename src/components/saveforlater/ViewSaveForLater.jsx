@@ -1,6 +1,8 @@
 import React from "react";
 import { Button, Modal } from "react-bootstrap";
 import productImage from "../../assets/images/dashboard/inventory.png";
+import DetailView from "../common/DetailView";
+
 export default function ViewSaveForLater({ show, hide }) {
   return (
     <div>
@@ -18,40 +20,52 @@ export default function ViewSaveForLater({ show, hide }) {
           </Button>
         </Modal.Header>
         <Modal.Body>
-          <div className="text-center border-bottom pb-4">
-            <p className="text-start">Customer Name - Rahul Sharma</p>
-            <p className="text-start">Email - rahulsharma123@gmail.com</p>
-            <p className="text-start">Member Since - jan 2023</p>
-          </div>
-          <p className="my-5 text-start">Products</p>
-          <table className="table text-nowrap text-md-nowrap mg-b-0">
-            <thead className="border-bottom">
-              <tr>
-                <th className="text-start">Product Name</th>
-                <th>Image</th>
-                <th>Quantity</th>
-                <th>price</th>
-              </tr>
-            </thead>
-            <tbody className="border-0">
-              <tr>
-                <td>Dabur ChawanPrash</td>
-                <td>
-                  <img src={productImage} alt="product image" />
-                </td>
-                <td>01</td>
-                <td>Rs. 300.00</td>
-              </tr>
-              <tr>
-                <td>Dabur ChawanPrash</td>
-                <td>
-                  <img src={productImage} alt="product image" />
-                </td>
-                <td>01</td>
-                <td>Rs. 300.00</td>
-              </tr>
-            </tbody>
-          </table>
+          <DetailView
+            compact
+            title="Rahul Sharma"
+            facts={[
+              { label: "Customer Name", value: "Rahul Sharma" },
+              { label: "Email", value: "rahulsharma123@gmail.com" },
+              { label: "Member Since", value: "jan 2023" },
+            ]}
+            sections={[
+              {
+                title: "Products",
+                content: (
+                  <div className="dv-table-wrap">
+                    <table className="table text-nowrap text-md-nowrap mg-b-0">
+                      <thead className="border-bottom">
+                        <tr>
+                          <th className="text-start">Product Name</th>
+                          <th>Image</th>
+                          <th>Quantity</th>
+                          <th>price</th>
+                        </tr>
+                      </thead>
+                      <tbody className="border-0">
+                        <tr>
+                          <td>Dabur ChawanPrash</td>
+                          <td>
+                            <img src={productImage} alt="product image" />
+                          </td>
+                          <td>01</td>
+                          <td>Rs. 300.00</td>
+                        </tr>
+                        <tr>
+                          <td>Dabur ChawanPrash</td>
+                          <td>
+                            <img src={productImage} alt="product image" />
+                          </td>
+                          <td>01</td>
+                          <td>Rs. 300.00</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                ),
+              },
+            ]}
+          />
         </Modal.Body>
       </Modal>
     </div >

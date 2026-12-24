@@ -13,7 +13,7 @@ export default function LensColor() {
     return (
         <>
             <Row className="align-items-center">
-                <Col> <PageHeader titles="Lens Color" active="Lens Solor List" items={["Home"]} links={['/dashboard']} /> </Col>
+                <Col> <PageHeader titles="Lens Color" active="Lens Color List" items={["Home"]} links={['/dashboard']} /> </Col>
                 <Col className="text-end d-flex justify-content-end gap-1">
                     {allow("LensColor", "add") && <Link to="/catalogue/lens-color/add" className="btn btn-success text-white me-3" >Add Lens Color</Link>}
                     <TrashButton show={allow("LensColor", "view-trash")} viewing={viewingTrash} onToggle={() => setViewingTrash((value) => !value)} label="Lens Color trash" backLabel="All colors" />

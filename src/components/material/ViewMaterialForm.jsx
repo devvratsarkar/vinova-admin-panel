@@ -1,51 +1,28 @@
-import React, { useMemo } from "react";
-import { Col, Form, Row } from "react-bootstrap";
-import { useGetAllMaterialsQuery } from "../../redux/features/materialAPIEndPoint";
-import Loader from "../../layouts/layoutcomponents/loader";
+import React from "react";
 import { useParams } from "react-router-dom";
+import DetailView from "../common/DetailView";
+import Loader from "../../layouts/layoutcomponents/loader";
+import { usePermissions } from "../../commondata/usePermissions";
+import { useGetAllMaterialsQuery } from "../../redux/features/materialAPIEndPoint";
 
 const getMaterialId = (row) => row?.id ?? row?._id;
 
 export default function ViewMaterialForm() {
-    const { id } = useParams();
-    const { data, isLoading } = useGetAllMaterialsQuery();
+  const { id } = useParams();
+  const { can } = usePermissions();
+  const { data, isLoading } = useGetAllMaterialsQuery();
 
-    const listData = useMemo(() => {
-        if (Array.isArray(data?.data?.data)) return data.data.data;
-        if (Array.isArray(data?.data)) return data.data;
-        return [];
-    }, [data]);
+  if (isLoading) return <Loader />;
 
-    const singleData = useMemo(
-        () => listData.find((item) => String(getMaterialId(item)) === String(id)) || null,
-        [listData, id]
-    );
+  const list = Array.isArray(data?.data?.data) ? data.data.data : Array.isArray(data?.data) ? data.data : [];
+  const material = list.find((item) => String(getMaterialId(item)) === String(id));
+  const active = Boolean(material?.status);
 
-    if (isLoading) {
-        return <Loader />;
-    }
-
-    return (
-        <Form>
-            <Row>
-                <Col md={6}>
-                    <Form.Group className="mb-3">
-                        <Form.Label>Name</Form.Label>
-                        <Form.Control type="text" value={singleData?.name || ""} disabled readOnly />
-                    </Form.Group>
-                </Col>
-                <Col md={6}>
-                    <Form.Group className="mb-3">
-                        <Form.Label>Status</Form.Label>
-                        <Form.Control
-                            type="text"
-                            value={singleData?.status ? "Active" : "Inactive"}
-                            disabled
-                            readOnly
-                        />
-                    </Form.Group>
-                </Col>
-            </Row>
-        </Form>
-    );
+  return (
+    <DetailView
+      title={material?.name}
+      badges={[{ label: active ? "Active" : "Inactive", tone: active ? "success" : "neutral" }]}
+      editTo={material && can("Material", "edit") ? `/catalogue/material/edit/${id}` : null}
+    />
+  );
 }

@@ -1,128 +1,39 @@
-import React, { useEffect } from "react";
-import "react-multiple-select-dropdown-lite/dist/index.css";
-import { Button, Form, Row, Col, Card } from "react-bootstrap";
-import { useFormik } from "formik";
-import { AddBlogsValidation } from "../../commondata/formvalidations";
-import SunEditor from "suneditor-react";
-import { options_for_sunEditor } from "../../commondata/suneditorOptions";
-import slugify from "slugify";
-import "rsuite/TagInput/styles/index.css";
-import SeoForm from "../seo-page/SeoForm"
-import toast from "react-hot-toast";
-import Loader from "../../layouts/layoutcomponents/loader";
-import SelectWithDragDrop from "../common/SelectWithDragDrop";
-import { useNavigate, useParams } from "react-router-dom";
-import { useAddNewBlogMutation, useEditBlogMutation } from "../../redux/features/postApiSecond";
-import { useGetAllBlogsCategoryQuery, useGetAllBlogsQuery, useGetAllBlogsTagsQuery, useGetSingleBlogsQuery } from "../../redux/features/getApiSecond";
-import usePreventRefresh from "../../hooks/preventRefresh";
+import React from "react";
+import { Row, Col } from "react-bootstrap";
+import { useParams } from "react-router-dom";
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
-
+import Loader from "../../layouts/layoutcomponents/loader";
+import DetailView from "../common/DetailView";
+import { usePermissions } from "../../commondata/usePermissions";
+import { useGetAllBlogsCategoryQuery, useGetSingleBlogsQuery } from "../../redux/features/getApiSecond";
 
 export default function ViewPost() {
-    usePreventRefresh();
-    const { id } = useParams()
-    const [editBlog, { isLoading }] = useEditBlogMutation()
-    // const [previewLink] = useGetPreviewLinkMutation()
-    const { data, isLoading: load, refetch: refetchSingle, isSuccess } = useGetSingleBlogsQuery(id);
-    const post_data = data?.data;
-    const { refetch } = useGetAllBlogsQuery()
-    const { data: tag_res } = useGetAllBlogsTagsQuery()
-    const tagData = tag_res?.data;
-    const { data: res } = useGetAllBlogsCategoryQuery()
-    const categoryData = res?.data;
-    const navigate = useNavigate()
-    const initialValues = {
-        title: "",
-        banner_image: "",
-        status: true,
-        slug: "",
-        tags: [],
-        excerpt: "",
-        category: null,
-        content: "",
-        meta_title: "",
-        meta_description: "",
-        meta_keywords: "",
-        og_tag: "",
-        schema_markup: "",
-    };
+    const { id } = useParams();
+    const { can } = usePermissions();
+    const { data, isLoading } = useGetSingleBlogsQuery(id);
+    const { data: categoryRes } = useGetAllBlogsCategoryQuery();
+    const post = data?.data || {};
 
-    const { values, errors, handleBlur, touched, handleChange, handleSubmit, resetForm, setFieldValue, setFieldTouched, validateForm } = useFormik({
-        initialValues: initialValues,
-        validationSchema: AddBlogsValidation,
-        onSubmit: async (values) => {
-
-        },
-    });
-
-
-    const handleScrollToError = async () => {
-        const formErrors = await validateForm();
-        const errorFields = Object.keys(formErrors);
-
-        if (errorFields.length > 0) {
-            const errorElement = document.getElementsByName(errorFields[0])[0];
-            if (errorElement) {
-                errorElement.scrollIntoView({ behavior: 'smooth' });
-                errorElement.focus();
-            }
-        }
-    };
-    const generateSlug = (values) => {
-        const slug = slugify(values, { lower: true });
-        setFieldValue("slug", slug);
-    };
-
-    const handleBlogSlug = (event) => {
-        handleChange(event);
-        generateSlug(event.target.value);
-    };
-
-
-    const tagOptions = Array.isArray(tagData) && tagData ? tagData.map(tag => ({
-        value: tag?.id,
-        label: tag?.name,
-    })) : [];
-
-    const options = Array.isArray(categoryData?.GetBlogCategory)
-        ? categoryData.GetBlogCategory.map((category) => ({
-            value: category?._id,
-            label: category?.name || category?.category_name,
-        }))
-        : Array.isArray(categoryData)
-            ? categoryData.map((category) => ({
-                value: category?._id,
-                label: category?.name || category?.category_name,
-            }))
+    const categoryList = Array.isArray(categoryRes?.data?.GetBlogCategory)
+        ? categoryRes.data.GetBlogCategory
+        : Array.isArray(categoryRes?.data)
+            ? categoryRes.data
             : [];
 
+    const categories = (post.category || [])
+        .map((cat) => {
+            const match = categoryList.find((item) => item?._id === (cat?._id || cat));
+            return cat?.name || cat?.category_name || match?.name || match?.category_name || cat?._id || cat;
+        })
+        .join(", ");
 
-    useEffect(() => {
-        if (isSuccess && post_data) {
-            setFieldValue("title", post_data?.title || "");
-            setFieldValue("slug", post_data?.slug || "");
-            setFieldValue("banner_image", post_data?.banner_image || "");
-            setFieldValue("status", post_data?.status?.toString() || "true");
-            setFieldValue("excerpt", post_data?.excerpt || "");
-            setFieldValue("content", post_data?.content || "");
+    const tags = (post.tags || []).map((tag) => tag?.name || tag).join(", ");
 
-            setFieldValue('tags', post_data && post_data?.tags?.map(tag => ({
-                value: tag,
-                label: tag,
-            })));
-            const prefilledCategories = post_data?.category?.map(cat => ({
-                value: cat?._id || cat,
-                label: cat?.name || cat?.category_name || cat,
-            })) || [];
-            setFieldValue("category", prefilledCategories);
-
-            setFieldValue("meta_title", post_data?.meta_title || "");
-            setFieldValue("meta_description", post_data?.meta_description || "");
-            setFieldValue("meta_keywords", post_data?.meta_keywords || "");
-            setFieldValue("og_tag", post_data?.og_tag || "");
-            setFieldValue("schema_markup", post_data?.schema_markup || "");
-        }
-    }, [isSuccess])
+    const badges = [];
+    if (data?.data) {
+        const active = (post.status?.toString() || "true") === "true";
+        badges.push({ label: active ? "Active" : "Inactive", tone: active ? "success" : "neutral" });
+    }
 
     return (
         <>
@@ -131,204 +42,38 @@ export default function ViewPost() {
                     <PageHeader titles="Blogs" active="View Blog" items={["Home", "Blog List",]} links={["/dashboard", `/all-posts`]} />
                 </Col>
             </Row>
-            <Row>
-                <Col md={12} lg={12}>
-                    <Card>
-                        <Card.Header>Edit Post</Card.Header>
-                        <Card.Body className="add_new_product">
-                            <Form onSubmit={(e) => {
-                                e.preventDefault();
-                                handleSubmit();
-                                handleScrollToError();
-                            }} className="add_category_form">
-                                {isLoading || load && <Loader />}
-                                <Row className="mb-4">
-                                    <Form.Group as={Col} md="4">
-                                        <Form.Label>
-                                            Title <span className="required_icon">*</span>
-                                        </Form.Label>
-                                        <Form.Control
-                                            title="text"
-                                            name="title"
-                                            onChange={handleBlogSlug}
-                                            onBlur={handleBlur}
-                                            value={values.title}
-                                            disabled
-                                        />
-                                        {errors.title && touched.title ? (
-                                            <p className={`error`}>{errors.title}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                    <Form.Group as={Col} md="4">
-                                        <Form.Label>
-                                            Banner Image (JPG,JPEG,PNG,2MB Size)
-                                            <span className="required_icon">*</span>
-                                        </Form.Label>
-                                        <Form.Control
-                                            type="file"
-                                            name="banner_image"
-                                            accept=".jpg,.jpeg,.png,.webp"
-                                            onChange={(e) => {
-                                                const file = e.target.files[0];
-                                                if (file && /\.(jpg|jpeg|png|webp)$/i.test(file.name)) {
-                                                    setFieldValue("banner_image", file);
-                                                } else {
-                                                    toast.error("Invalid file type. Only JPG, JPEG, PNG, and WEBP files are allowed.");
-                                                    e.target.value = null;
-                                                }
-                                            }}
-                                            onBlur={handleBlur}
-                                            disabled
-                                        />
-                                        <div className="selected_img_box">
-                                            <img src={
-                                                values.banner_image instanceof File
-                                                    ? URL.createObjectURL(values.banner_image)
-                                                    : values.banner_image
-                                            } alt="Banner Preview" />
-                                            {/* <div className="selected_img_icon">
-                                                <i className="fa fa-close" onClick={() => { setFieldValue('banner_image', null) }}></i>
-                                            </div> */}
-                                        </div>
-                                        {errors.banner_image && touched.banner_image ? (
-                                            <p className={`error`}>{errors.banner_image}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                    <Form.Group as={Col} md="4">
-                                        <Form.Label>
-                                            Status <span className="required_icon">*</span>
-                                        </Form.Label>
-                                        <Form.Select
-                                            name="status"
-                                            onChange={handleChange}
-                                            onBlur={handleBlur}
-                                            value={values.status}
-                                            disabled
-                                        >
-                                            <option value="">select</option>
-                                            <option value="true">Active</option>
-                                            <option value="false">InActive</option>
-                                        </Form.Select>
-                                        {errors.status && touched.status ? (
-                                            <p className={`error`}>{errors.status}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                </Row>
-                                <Row className="mb-6">
-                                    <Form.Group as={Col} md="4">
-                                        <Form.Label>
-                                            Slug <span className="required_icon">*</span>
-                                        </Form.Label>
-                                        <Form.Control
-                                            title="text"
-                                            name="slug"
-                                            onChange={handleChange}
-                                            onBlur={handleBlur}
-                                            value={values.slug}
-                                            disabled
-                                        />
-                                        {errors.slug && touched.slug ? (
-                                            <p className={`error`}>{errors.slug}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                    <Form.Group as={Col} md="4">
-                                        <Form.Label>
-                                            Excerpt <span className="required_icon">*</span>
-                                        </Form.Label>
-                                        <Form.Control
-                                            title="text"
-                                            name="excerpt"
-                                            onChange={handleChange}
-                                            onBlur={handleBlur}
-                                            value={values.excerpt}
-                                            disabled
-                                        />
-                                        {errors.excerpt && touched.excerpt ? (
-                                            <p className={`error`}>{errors.excerpt}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                    <Form.Group as={Col} md="4">
-                                        <Form.Label>Category <span className="required_icon">*</span></Form.Label>
-                                        <SelectWithDragDrop
-                                            options={options}
-                                            name="category"
-                                            value={values.category}
-                                            onChange={(selectedOptions) =>
-                                                setFieldValue("category", selectedOptions)
-                                            }
-                                            onBlur={handleBlur}
-                                            isMulti
-                                            className="select_box rounded-4"
-                                            isSearchable
-                                            isDisabled
-                                        />
-                                        {errors.category && touched.category ? (
-                                            <p className={`error`}>{errors.category}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                </Row>
-                                <Row className="mb-6">
-                                    <Form.Group as={Col} md="12">
-                                        <Form.Label>Tags</Form.Label>
-                                        <SelectWithDragDrop creatable
-                                            options={tagOptions}
-                                            name="tags"
-                                            value={values.tags}
-                                            onChange={(selectedOptions) => setFieldValue("tags", selectedOptions)}
-                                            onBlur={handleBlur}
-                                            className="rounded-4"
-                                            isSearchable
-                                            placeholder="Add Tags..."
-                                            isMulti
-                                            isDisabled
-                                        />
-                                    </Form.Group>
-                                </Row>
 
-
-                                <Row className="mb-6">
-                                    <Form.Group as={Col} md="12">
-                                        <Form.Label>
-                                            Content <span className="required_icon">*</span>
-                                        </Form.Label>
-                                        <SunEditor
-                                            name="content"
-                                            onChange={(content) => setFieldValue("content", content)}
-                                            onBlur={() => setFieldTouched("content", true)}
-                                            setContents={values.content}
-                                            setOptions={options_for_sunEditor}
-                                            disable
-                                        />
-                                        {errors.content && touched.content ? (
-                                            <p className={`error`}>{errors.content}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                </Row>
-                                <Row>
-                                    <SeoForm
-                                        handleChange={handleChange}
-                                        values={values}
-                                        errors={errors}
-                                        handleBlur={handleBlur}
-                                        touched={touched}
-                                        readOnlyStatus={true}
-                                    />
-                                </Row>
-                                {/* <Row className="mt-4">
-                                    <Col as={Col} md={6} className="text-end">
-                                        <Button
-                                            type="submit"
-                                            className="btn-primary mx-auto w-auto"
-                                        >
-                                            Save
-                                        </Button>
-                                    </Col>
-                                </Row> */}
-                            </Form>
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
+            {isLoading ? (
+                <Loader />
+            ) : (
+                <DetailView
+                    title={post.title}
+                    slug={post.slug}
+                    badges={badges}
+                    editTo={can("BlogPost", "edit") ? `/all-posts/edit-post/${id}` : null}
+                    images={[post.banner_image]}
+                    facts={[
+                        { label: "Category", value: categories },
+                        { label: "Tags", value: tags },
+                        { label: "Excerpt", value: post.excerpt },
+                    ]}
+                    groups={[
+                        {
+                            title: "SEO details",
+                            last: true,
+                            wide: true,
+                            items: [
+                                { label: "Meta title", value: post.meta_title },
+                                { label: "Meta description", value: post.meta_description },
+                                { label: "Meta keywords", value: post.meta_keywords },
+                                { label: "OG tags", value: post.og_tag },
+                                { label: "Schema markups", value: post.schema_markup },
+                            ],
+                        },
+                    ]}
+                    richText={[{ title: "Content", html: post.content }]}
+                />
+            )}
         </>
     );
 }

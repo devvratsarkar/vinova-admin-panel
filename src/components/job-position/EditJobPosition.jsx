@@ -119,7 +119,7 @@ export default function EditJobPosition() {
             {(isLoading || singleDataLoading) && <Loader />}
             <Row className="align-items-center">
                 <Col className="text-start">
-                    <PageHeader titles="CMS" active="Edit New Job Position" items={["Home", "Job Position"]} links={["/dashboard", "/cms/job-positions"]} />
+                    <PageHeader titles="CMS" active="Edit Job Position" items={["Home", "Job Positions List"]} links={["/dashboard", "/cms/job-positions"]} />
                 </Col>
             </Row>
             <Row>

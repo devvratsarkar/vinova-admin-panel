@@ -1,148 +1,97 @@
 import React from "react";
-import { Button, Modal, Table, Badge } from "react-bootstrap";
+import { Button, Modal } from "react-bootstrap";
+import { RxCross2 } from "react-icons/rx";
 import { useDispatch, useSelector } from "react-redux";
+import moment from "moment";
+import productImage from "../../assets/images/dashboard/inventory.png";
 import { closeModal } from "../../redux/slices/allModalSlice";
+import "../orders/OrderDetails.css";
+import "../affiliate/AffiliateModal.css";
 
-const getUserName = (data) => {
-  if (typeof data?.user === "object" && data?.user !== null) {
-    return data.user.name || "N/A";
-  }
-  return data?.user || "Guest";
-};
-
-const getUserEmail = (data) => {
-  if (typeof data?.user === "object" && data?.user !== null) {
-    return data.user.email || "N/A";
-  }
-  return "N/A";
-};
+const show = (value) => (value === undefined || value === null || value === "" ? "N/A" : value);
 
 export default function ViewWishlist() {
   const dispatch = useDispatch();
   const { isOpen, data } = useSelector((state) => state.allCommonModal);
   const product = data?.product;
-  const inventory = product?.Inventory || [];
+  const inventory = Array.isArray(product?.Inventory) ? product.Inventory : [];
+  const user = data?.user && typeof data.user === "object" ? data.user : null;
+  const userName = user ? user.name || "N/A" : data?.user || "Guest";
+  const close = () => dispatch(closeModal());
+  const image = product?.featured_image;
 
   return (
-    <Modal show={isOpen} size="lg" centered scrollable>
-      <Modal.Header className="bg-primary text-white">
-        <Modal.Title className="w-100 text-center">💖 Wishlist Details</Modal.Title>
-        <Button
-          onClick={() => dispatch(closeModal())}
-          className="btn-close btn-close-white"
-          variant=""
-        ></Button>
-      </Modal.Header>
-      <Modal.Body className="px-4 py-3">
-        <section className="mb-4">
-          <h5 className="border-bottom pb-2">👤 User Information</h5>
-          <Table bordered responsive>
-            <tbody>
-              <tr>
-                <td><strong>Name</strong></td>
-                <td>{getUserName(data)}</td>
-              </tr>
-              <tr>
-                <td><strong>Email</strong></td>
-                <td>{getUserEmail(data)}</td>
-              </tr>
-              {data?.guest_user && (
-                <tr>
-                  <td><strong>Guest ID</strong></td>
-                  <td>{data.guest_user}</td>
-                </tr>
-              )}
-              {typeof data?.user === "object" && data?.user !== null && (
-                <>
-                  <tr>
-                    <td><strong>Phone</strong></td>
-                    <td>{data.user.phone_number || "N/A"}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Status</strong></td>
-                    <td>
-                      <Badge bg={data.user.status ? "success" : "secondary"}>
-                        {data.user.status ? "Active" : "Inactive"}
-                      </Badge>
-                    </td>
-                  </tr>
-                </>
-              )}
-              <tr>
-                <td><strong>Wishlist ID</strong></td>
-                <td>{data?.id || "N/A"}</td>
-              </tr>
-            </tbody>
-          </Table>
-        </section>
+    <Modal show={isOpen} size="xl" centered onHide={close} className="am" dialogClassName="am-wide">
+      <div className="am-head">
+        <div>
+          <h4>Wishlist Details</h4>
+          <small>{data?.createdAt ? `Added ${moment(data.createdAt).format("DD MMM YYYY, hh:mm A")}` : ""}</small>
+        </div>
+        <button type="button" className="am-close" aria-label="Close" onClick={close}><RxCross2 /></button>
+      </div>
 
-        <section className="mb-4">
-          <h5 className="border-bottom pb-2">📦 Product Information</h5>
-          <Table bordered responsive>
-            <tbody>
-              <tr>
-                <td><strong>Product Name</strong></td>
-                <td>{product?.name || "N/A"}</td>
-              </tr>
-              <tr>
-                <td><strong>Type</strong></td>
-                <td>{data?.type || "N/A"}</td>
-              </tr>
-              <tr>
-                <td><strong>Short Description</strong></td>
-                <td dangerouslySetInnerHTML={{ __html: product?.short_desc || product?.short_description || "N/A" }} />
-              </tr>
-              <tr>
-                <td><strong>Gender</strong></td>
-                <td>{product?.gender || "N/A"}</td>
-              </tr>
-              <tr>
-                <td><strong>Material</strong></td>
-                <td>{product?.material || "N/A"}</td>
-              </tr>
-              <tr>
-                <td><strong>Added to Wishlist</strong></td>
-                <td>{data?.createdAt ? new Date(data.createdAt).toLocaleString() : "N/A"}</td>
-              </tr>
-            </tbody>
-          </Table>
-        </section>
+      <div className="am-body od">
+        <div className="row g-3">
+          <div className="col-lg-8">
+            <section className="od-card">
+              <div className="od-card-head"><h3>Product</h3></div>
+              <div className="od-item">
+                <div className="od-item-img">
+                  <img src={image || productImage} alt={product?.name || "Product"} onError={(e) => { e.currentTarget.src = productImage; }} />
+                </div>
+                <div className="od-item-info">
+                  <div className="od-item-name">{show(product?.name)}</div>
+                  <div className="od-item-meta">{[data?.type, product?.gender, product?.material].filter(Boolean).join(" · ") || "No more details"}</div>
+                </div>
+              </div>
+            </section>
 
-        <section>
-          <h5 className="border-bottom pb-2">💰 Inventory / Pricing</h5>
-          {inventory.length > 0 ? (
-            <Table bordered responsive striped hover>
-              <thead>
-                <tr>
-                  <th>Variant</th>
-                  <th>Size</th>
-                  <th>Selling Price</th>
-                  <th>MRP</th>
-                  <th>Stock</th>
-                </tr>
-              </thead>
-              <tbody>
-                {inventory.map((item) => (
-                  <tr key={item._id || item.id}>
-                    <td>{item.variant || "N/A"}</td>
-                    <td>{item.size || "N/A"}</td>
-                    <td>₹{item.selling_price}</td>
-                    <td>₹{item.mrp}</td>
-                    <td>{item.stock_quantity ?? "N/A"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          ) : (
-            <p className="text-muted">No inventory information available.</p>
-          )}
-        </section>
-      </Modal.Body>
-      <Modal.Footer className="justify-content-center">
-        <Button variant="secondary" onClick={() => dispatch(closeModal())}>
-          Close
-        </Button>
-      </Modal.Footer>
+            <section className="od-card mb-0">
+              <div className="od-card-head"><h3>Inventory / Pricing <span className="od-count">{inventory.length}</span></h3></div>
+              {inventory.length === 0 ? (
+                <div className="od-card-body text-muted">No inventory information available.</div>
+              ) : (
+                <div className="table-responsive">
+                  <table className="table mb-0 align-middle">
+                    <thead><tr><th>Variant</th><th>Size</th><th>Selling price</th><th>MRP</th><th>Stock</th></tr></thead>
+                    <tbody>
+                      {inventory.map((item, index) => (
+                        <tr key={item._id || item.id || index}>
+                          <td>{show(item.variant)}</td>
+                          <td>{show(item.size)}</td>
+                          <td>{show(item.selling_price)}</td>
+                          <td>{show(item.mrp)}</td>
+                          <td>{show(item.stock_quantity)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </div>
+
+          <div className="col-lg-4">
+            <section className="od-card mb-0">
+              <div className="od-card-head"><h3>Customer</h3></div>
+              <div className="od-card-body">
+                <dl className="od-facts">
+                  <div><dt>Name</dt><dd>{userName}</dd></div>
+                  <div><dt>Email</dt><dd>{show(user?.email)}</dd></div>
+                  <div><dt>Phone</dt><dd>{show(user?.phone_number)}</dd></div>
+                  {data?.guest_user && <div><dt>Guest ID</dt><dd>{data.guest_user}</dd></div>}
+                  {user && <div><dt>Account</dt><dd>{user.status ? "Active" : "Inactive"}</dd></div>}
+                  <div><dt>Wishlist ID</dt><dd>{show(data?.id)}</dd></div>
+                </dl>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div className="am-foot">
+        <Button variant="light" onClick={close}>Close</Button>
+      </div>
     </Modal>
   );
 }

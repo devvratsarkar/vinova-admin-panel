@@ -1,11 +1,10 @@
 import React from "react";
-import { Row, Col, Card } from "react-bootstrap";
-import { Link, useParams } from "react-router-dom";
+import { Row, Col } from "react-bootstrap";
+import { Link } from "react-router-dom";
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
 import ViewMaterialForm from "./ViewMaterialForm";
 
 export default function ViewMaterial() {
-    const { id } = useParams();
     return (
         <>
             <Row className="align-items-center">
@@ -21,20 +20,9 @@ export default function ViewMaterial() {
                     <Link to="/catalogue/material" className="btn btn-success text-white me-2">
                         Back to List
                     </Link>
-                    <Link to={`/catalogue/material/edit/${id}`} className="btn btn-warning text-white">
-                        Edit
-                    </Link>
                 </Col>
             </Row>
-            <Row>
-                <Col>
-                    <Card>
-                        <Card.Body>
-                            <ViewMaterialForm />
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
+            <ViewMaterialForm />
         </>
     );
 }

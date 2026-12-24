@@ -153,7 +153,7 @@ export function TrashActions({ viewingTrash, onRestore, onDelete, children }) {
 export function TrashButton({ show, viewing, onToggle, label = "Trash", backLabel = "All" }) {
   if (!show && !viewing) return null;
   return (
-    <Button type="button" variant={viewing ? "primary" : "danger"} className="text-white" onClick={onToggle}>
+    <Button type="button" variant="" className={`page-action page-action--${viewing ? "back" : "trash"}`} onClick={onToggle}>
       <i className={`fe ${viewing ? "fe-list" : "fe-trash"} me-1`}></i>
       {viewing ? backLabel : label}
     </Button>

@@ -2,6 +2,7 @@ import React, { Suspense } from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './layouts/App'
 import './index.scss'
+import './layouts/layoutcomponents/form-skin.css'
 import 'suneditor/dist/css/suneditor.min.css'
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { RouterData } from './commondata/routingdata';

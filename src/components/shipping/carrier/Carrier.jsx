@@ -12,7 +12,7 @@ export default function Carrier() {
     <>
       <Row className="align-items-center">
         <Col>
-          <PageHeader titles="Shipping-Carrier" active="Carrier List" items={["Home"]} links={["/dashboard"]} />
+          <PageHeader titles="Shipping Carrier" active="Carrier List" items={["Home"]} links={["/dashboard"]} />
         </Col>
         <Col className="text-end d-flex justify-content-end gap-1">
           {allow("Carrier", "add") && <Link to="/shipping/carrier/add-new-carrier" className="btn btn-success text-white me-3" > Add New </Link>}

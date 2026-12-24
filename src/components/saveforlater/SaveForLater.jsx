@@ -17,7 +17,7 @@ export default function SaveForLater() {
     <>
       <PageHeader
         titles="Saved For Later"
-        active="Saved For Later"
+        active="Saved For Later List"
         items={["Home"]}
         links={["/dashboard"]}
       />

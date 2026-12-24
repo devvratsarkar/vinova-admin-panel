@@ -1,101 +1,85 @@
 import React from "react";
-import { Button, Modal, Table } from "react-bootstrap";
+import { Button, Modal } from "react-bootstrap";
+import { RxCross2 } from "react-icons/rx";
 import { useDispatch, useSelector } from "react-redux";
+import moment from "moment";
 import { closeModal } from "../../../redux/slices/allModalSlice";
+import "../../orders/OrderDetails.css";
+import "../../affiliate/AffiliateModal.css";
+import "../../inventory-with-variant/inventory.css";
+
+const show = (value) => (value === undefined || value === null || value === "" ? "—" : value);
 
 export default function ViewCustomer() {
   const dispatch = useDispatch();
   const { isOpen, data } = useSelector((state) => state.allCommonModal);
+  const close = () => dispatch(closeModal());
 
-  // Format date helper function
-  const formatDate = (dateString) => {
-    return dateString ? new Date(dateString).toLocaleString() : "N/A";
-  };
+  const name = data?.name || data?.username || data?.email || data?.phone_number || "Customer";
+  const initial = String(name).trim().charAt(0).toUpperCase() || "C";
+  const pill = (on, yes, no) => (
+    <span className={`inv-pill ${on ? "ok" : "bad"} ms-0`} style={{ whiteSpace: "nowrap" }}>{on ? yes : no}</span>
+  );
 
   return (
-    <div>
-      <Modal show={isOpen} onHide={() => dispatch(closeModal())}>
-        <Modal.Header className="bg-primary">
-          <Modal.Title as="h4" className="fw-semibold lh-1 my-auto text-white w-100 text-center">
-            Customer Details
-          </Modal.Title>
-          <Button
-            onClick={() => dispatch(closeModal())}
-            className="btn-close text-white"
-            variant=""
-          >
-            <i className="fe fe-x"></i>
-          </Button>
-        </Modal.Header>
-        <Modal.Body>
-          {data && (
-            <Table striped bordered hover responsive className="mb-0">
-              <tbody>
-                <tr>
-                  <td className="fw-bold">Name</td>
-                  <td>{data.name || "N/A"}</td>
-                </tr>
-                <tr>
-                  <td className="fw-bold">Username</td>
-                  <td>{data.username || "N/A"}</td>
-                </tr>
-                <tr>
-                  <td className="fw-bold">Email</td>
-                  <td>{data.email || "N/A"}</td>
-                </tr>
-                <tr>
-                  <td className="fw-bold">Phone Number</td>
-                  <td>{data.phone_number || "N/A"}</td>
-                </tr>
-                <tr>
-                  <td className="fw-bold">Role</td>
-                  <td>{data.role?.name || "N/A"}</td>
-                </tr>
-                <tr>
-                  <td className="fw-bold">Status</td>
-                  <td>
-                    <span className={data.status ? "text-success" : "text-danger"}>
-                      {data.status ? "Active" : "Inactive"}
-                    </span>
-                  </td>
-                </tr>
-                <tr>
-                  <td className="fw-bold">Verified</td>
-                  <td>
-                    <span className={data.is_verified ? "text-success" : "text-warning"}>
-                      {data.is_verified ? "Yes" : "No"}
-                    </span>
-                  </td>
-                </tr>
-                <tr>
-                  <td className="fw-bold">Vendor Status</td>
-                  <td>
-                    <span className={data.is_vendor ? "text-success" : "text-muted"}>
-                      {data.is_vendor ? "Yes" : "No"}
-                    </span>
-                  </td>
-                </tr>
-                <tr>
-                  <td className="fw-bold">Vendor Verification</td>
-                  <td>
-                    <span className={data.vendor_verification ? "text-success" : "text-warning"}>
-                      {data.vendor_verification ? "Verified" : "Not Verified"}
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </Table>
-          )}
-        </Modal.Body>
-        <Modal.Footer>
-          <Button
-            variant="secondary"
-            onClick={() => dispatch(closeModal())}
-          >
-            Close
-          </Button>
-        </Modal.Footer>
-      </Modal>
-    </div>
+    <Modal show={isOpen} onHide={close} centered size="lg" className="am">
+      <div className="am-head">
+        <div>
+          <h4>Customer Details</h4>
+          <small>{data?.createdAt ? `Member since ${moment(data.createdAt).format("DD MMM YYYY, hh:mm A")}` : ""}</small>
+        </div>
+        <button type="button" className="am-close" aria-label="Close" onClick={close}><RxCross2 /></button>
+      </div>
+
+      <div className="am-body od">
+        {data && (
+          <>
+            <section className="od-card">
+              <div className="od-item" style={{ alignItems: "center" }}>
+                <div style={{ width: 56, height: 56, borderRadius: "50%", background: "#eceffd", color: "#2f3a8f", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 22, flexShrink: 0 }}>{initial}</div>
+                <div className="od-item-info">
+                  <div className="od-item-name">{name}</div>
+                  <div className="od-item-meta">{data.email || data.phone_number || "No contact details"}</div>
+                </div>
+                {pill(data.status, "Active", "Inactive")}
+              </div>
+            </section>
+
+            <div className="row g-3">
+              <div className="col-md-6">
+                <section className="od-card mb-0 h-100">
+                  <div className="od-card-head"><h3>Contact</h3></div>
+                  <div className="od-card-body">
+                    <dl className="od-facts">
+                      <div><dt>Name</dt><dd>{show(data.name)}</dd></div>
+                      <div><dt>Username</dt><dd>{show(data.username)}</dd></div>
+                      <div><dt>Email</dt><dd>{show(data.email)}</dd></div>
+                      <div><dt>Phone</dt><dd>{show(data.phone_number)}</dd></div>
+                    </dl>
+                  </div>
+                </section>
+              </div>
+              <div className="col-md-6">
+                <section className="od-card mb-0 h-100">
+                  <div className="od-card-head"><h3>Account</h3></div>
+                  <div className="od-card-body">
+                    <dl className="od-facts">
+                      <div><dt>Role</dt><dd>{show(data.role?.name)}</dd></div>
+                      <div><dt>Verified</dt><dd>{pill(data.is_verified, "Verified", "Not verified")}</dd></div>
+                      <div><dt>Vendor</dt><dd>{pill(data.is_vendor, "Yes", "No")}</dd></div>
+                      <div><dt>Vendor verification</dt><dd>{pill(data.vendor_verification, "Verified", "Not verified")}</dd></div>
+                    </dl>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="am-foot">
+        <Button variant="light" onClick={close}>Close</Button>
+      </div>
+    </Modal>
   );
 }

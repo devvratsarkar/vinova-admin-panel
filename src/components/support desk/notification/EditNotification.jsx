@@ -172,7 +172,7 @@ function EditNotification() {
     <>
       <Row>
         <Col>
-          <PageHeader titles="Support Desk" active="Edit" items={["Home", "Notification List"]} links={["/dashboard", "/support-desk/notification"]} />
+          <PageHeader titles="Support Desk" active="Edit Email Notification" items={["Home", "Email Notification List"]} links={["/dashboard", "/support-desk/notification"]} />
         </Col>
         <Col className="my-5 text-end">
           <Link to="/support-desk/notification" className="btn btn-success border-sucess">View All Notification</Link>

@@ -1,7 +1,30 @@
 import { Breadcrumb } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
+import './pageheader.css';
 
-const PageHeader = (props) => {
+const HomeIcon = () => (
+  <svg className="breadcrumb-home-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z" /></svg>
+);
+
+const DASHBOARD = "/dashboard";
+
+// `active` is sometimes written as ["Edit Carrier/"] or "Edit Page / ": show it as plain text without the stray slash
+const cleanLabel = (value) => {
+  const text = Array.isArray(value) ? value.join(" ") : value;
+  return typeof text === "string" ? text.replace(/[\s/]+$/, "").trim() : text;
+};
+
+const PageHeader = (rawProps) => {
+  // a "Home" crumb always has somewhere to go (the dashboard), even when the page forgot to pass a link
+  const props = {
+    ...rawProps,
+    titles: cleanLabel(rawProps.titles),
+    active: cleanLabel(rawProps.active),
+    links: rawProps.items?.map((value, index) => {
+      const link = rawProps.links?.[index];
+      return link || (index === 0 && value === "Home" ? DASHBOARD : link);
+    }),
+  };
   return (
     <div className=''>
       <div className="page-header">
@@ -18,16 +41,16 @@ const PageHeader = (props) => {
                     <button
                       type="button"
                       onClick={link}
-                      style={{ background: "none", border: "none", cursor: "pointer", color: "#293896", padding: 0, textDecoration: "underline" }}
+                      style={{ background: "none", border: "none", cursor: "pointer", color: "inherit", padding: 0 }}
                     >
-                      {value}
+                      {index === 0 && value === "Home" ? <HomeIcon /> : null}{value}
                     </button>
                   </Breadcrumb.Item>
                 );
               } else if (typeof link === "string" && link) {
                 return (
                   <Breadcrumb.Item key={index} className="breadcrumb-item">
-                    <Link to={link}>{value}</Link>
+                    <Link to={link}>{index === 0 && value === "Home" ? <HomeIcon /> : null}{value}</Link>
                   </Breadcrumb.Item>
                 );
               } else {

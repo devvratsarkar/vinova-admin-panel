@@ -82,7 +82,7 @@ export default function EditCarrier() {
     <>
       <Row className="align-items-center">
         <Col className="text-start">
-          <PageHeader titles="Shipping-Carrier" active={["Edit Carrier/"]} items={["Home", "Carrier List"]} links={["/dashboard", "/shipping/carrier"]} />
+          <PageHeader titles="Shipping Carrier" active={["Edit Carrier/"]} items={["Home", "Carrier List"]} links={["/dashboard", "/shipping/carrier"]} />
         </Col>
         <Col className="text-end">
           <Link to="/shipping/carrier" className="btn btn-success text-white me-3" >View All Carriers</Link>

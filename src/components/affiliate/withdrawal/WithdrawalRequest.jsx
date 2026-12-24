@@ -13,7 +13,7 @@ export default function WithdrawalRequest() {
             <Col>
               <PageHeader
                 titles="Withdrawal Request"
-                active="Withdrawal Request"
+                active="Withdrawal Request List"
                 items={["Home"]}
                 links={["/dashboard"]}
               />

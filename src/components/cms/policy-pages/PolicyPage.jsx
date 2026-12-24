@@ -13,7 +13,7 @@ export default function PolicyPage() {
                     <PageHeader titles="Policy Page" active="Policy Page List" items={["Home"]} links={["/dashboard"]} />
                 </Col>
                 <Col className='d-flex justify-content-end align-items-center'>
-                    {allow("Policy", "add") && <Link to={"/add-policy"} className=' btn btn-success'>Add Policies</Link>}
+                    {allow("Policy", "add") && <Link to={"/add-policy"} className='btn btn-primary'><i className='fe fe-plus me-1'></i>Add Policies</Link>}
                 </Col>
             </Row>
             <Row>

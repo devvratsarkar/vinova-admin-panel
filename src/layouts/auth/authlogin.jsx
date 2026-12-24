@@ -1,20 +1,17 @@
-import React, { useState, Fragment, useEffect } from "react";
-import { Button, Card, Col, Form, Nav, Row, Tab } from "react-bootstrap";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useFormik } from "formik";
 import { useDispatch } from "react-redux";
-import { FiEye, FiEyeOff } from "react-icons/fi";
+import { FiLock, FiMail } from "react-icons/fi";
 import { UserLoginSchema } from "../../commondata/formvalidations";
-import Loader from "../layoutcomponents/loader";
 import { publicRequest } from "../../utils/baseApi";
-import toast, { ToastBar } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { loginSuccess } from "../../redux/slices/authSlice";
 import axios from "axios";
+import { AuthField, AuthHeader, AuthSubmit } from "./authFields";
 
 function Authlogin() {
   const [IP, setIP] = useState("")
-
-  const [showPassword, setShowPassword] = useState(false);
 
   const [loader, setLoader] = useState(false);
   const navigate = useNavigate();
@@ -53,7 +50,7 @@ function Authlogin() {
     timezone: getTimezone()
   };
 
-  const { values, errors, handleBlur, touched, handleChange, handleSubmit, setValues } =
+  const formik =
     useFormik({
       initialValues: initialValues,
       validationSchema: UserLoginSchema,
@@ -87,6 +84,8 @@ function Authlogin() {
       }
     });
 
+  const { handleSubmit, setValues } = formik;
+
   useEffect(() => {
     setValues(prevValues => ({
       ...prevValues,
@@ -95,103 +94,19 @@ function Authlogin() {
     }));
   }, [IP, setValues]);
 
-  const togglePasswordVisibility = () => {
-    setShowPassword(!showPassword);
-  };
-
   return (
     <>
-      {loader && <Loader />}
-      <Row>
-        <Col lg={4} md={6} sm={8} xs={11} className="d-block mx-auto">
-          <Card>
-            <div className="text-center mt-3">
-              <img
-                src="/vinova_logo.png"
-                className="header-brand-img"
-                alt=""
-              />
-            </div>
-            <Card.Body>
-              <Form onSubmit={handleSubmit}>
-                <span className="login100-form-title">Login</span>
-                <Row className="mb-3">
-                  <Form.Group>
-                    <div className="input-icon">
-                      <span className="input-icon-addon">
-                        <i
-                          className="fe fe-mail fs-5"
-                          style={{ fontWeight: 500 }}
-                        ></i>
-                      </span>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Email"
-                        name="email"
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        value={values.email}
-                      />
-                    </div>
-                    {errors.email && touched.email ? (
-                      <p className={`error`}>{errors.email}</p>
-                    ) : null}
-                  </Form.Group>
-                </Row>
-                <Row className="mb-3">
-                  <Form.Group>
-                    <div className="input-icon">
-                      <span
-                        className="input-icon-addon pe-auto"
-                        style={{ cursor: "pointer" }}
-                        onClick={togglePasswordVisibility}
-                      >
-                        {showPassword ? (
-                          <FiEye size={20} />
-                        ) : (
-                          <FiEyeOff size={20} />
-                        )}
-                      </span>
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        name="password"
-                        className="form-control"
-                        placeholder="Password"
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        value={values.password}
-                      />
-                    </div>
-                    {errors.password && touched.password ? (
-                      <p className={`error`}>{errors.password}</p>
-                    ) : null}
-                  </Form.Group>
-                </Row>
-                <Row className="mb-3 text-end m-0">
-                </Row>
-                <Row className="mb-3">
-                  <Col as={Col} md={6}></Col>
-                  <Col as={Col} md={6} className="text-end text-primary">
-                    <Link to={"/reset-password"}>
-                      Forgot Password?
-                    </Link>
-                  </Col>
-                </Row>
-                <Row className="mb-3 m-0">
-                  <Button
-                    type="submit"
-                    className="btn btn-primary"
-                    variant="primary"
-                  >
-                    Login
-                  </Button>
-                </Row>
-              </Form>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
+      <AuthHeader title="Sign in">Enter your email and password to continue.</AuthHeader>
+      <form onSubmit={handleSubmit} noValidate>
+        <AuthField label="Email" name="email" type="email" icon={FiMail} formik={formik}
+          placeholder="you@example.com" autoComplete="username" autoFocus />
+        <AuthField label="Password" name="password" type="password" icon={FiLock} formik={formik}
+          placeholder="Enter your password" autoComplete="current-password" />
+        <div className="auth-forgot">
+          <Link to={`${import.meta.env.BASE_URL}reset-password`}>Forgot password?</Link>
+        </div>
+        <AuthSubmit loading={loader} loadingText="Signing in...">Sign in</AuthSubmit>
+      </form>
     </>
   );
 }

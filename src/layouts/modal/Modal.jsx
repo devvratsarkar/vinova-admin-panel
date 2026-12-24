@@ -1,3 +1,4 @@
+import "./modal-skin.css";
 import React, { lazy, Suspense } from "react";
 import { useSelector } from "react-redux";
 
@@ -71,10 +72,8 @@ const DeleteInventoryWithoutVariant = lazy(() => import("../../components/stocks
 const RestoreInventoryWithoutVariant = lazy(() => import("../../components/stocks/inventory-without-variant/RestoreInventoryWithoutVariant"));
 const ViewCustomer = lazy(() => import("../../components/customer-data/customer/ViewCustomer"));
 const ChangeUserPassword = lazy(() => import("../../components/customer-data/customer/ChangeUserPassword"));
-const RemoveWishlist = lazy(() => import("../../components/wishlist/RemoveWishlist"));
 const ViewWishlist = lazy(() => import("../../components/wishlist/VIewWishlist"));
 const DeletePolicy = lazy(() => import("../../components/cms/policy-pages/DeletePolicy"));
-const ReplyDisputeMessage = lazy(() => import("../../components/dispute/editDisputeDetail"));
 const AddMedia = lazy(() => import("../../components/media/AddMedia"));
 const ViewMedia = lazy(() => import("../../components/media/ViewMedia"));
 const DeleteMedia = lazy(() => import("../../components/media/DeleteMedia"));
@@ -271,14 +270,10 @@ export default function Modal() {
                 return <ViewCustomer />
             case "ChangeUserPassword":
                 return <ChangeUserPassword />
-            case "RemoveWishlist":
-                return <RemoveWishlist />
             case "ViewWishlist":
                 return <ViewWishlist />
             case "DeletePolicy":
                 return <DeletePolicy />
-            case "ReplyDisputeMessage":
-                return <ReplyDisputeMessage />
             case "AddMedia":
                 return <AddMedia />
             case "ViewMedia":

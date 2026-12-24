@@ -1,8 +1,9 @@
 import React from 'react'
-import { Button, Col, Form, Modal, Row } from 'react-bootstrap'
+import { Button, Modal } from 'react-bootstrap'
 import { useDispatch } from 'react-redux'
 import { useSelector } from 'react-redux'
 import { closeModal } from '../../../redux/slices/allModalSlice'
+import DetailView from '../../common/DetailView'
 
 export default function ViewComment() {
     const dispatch = useDispatch()
@@ -15,51 +16,16 @@ export default function ViewComment() {
                     <Modal.Title className='mb-0 text-light'>View Blog Comment</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    <Form>
-                        <Row>
-                            <Col as={Col} md={6}>
-                                <Form.Group>
-                                    <Form.Label>User Name</Form.Label>
-                                    <Form.Control
-                                        value={data?.name}
-                                        disabled
-                                    />
-                                </Form.Group>
-                            </Col>
-                            <Col as={Col} md={6}>
-                                <Form.Group>
-                                    <Form.Label>Email</Form.Label>
-                                    <Form.Control
-                                        value={data?.email}
-                                        disabled
-                                    />
-                                </Form.Group>
-                            </Col>
-                        </Row>
-                        <Row>
-                            <Col as={Col} md={6}>
-                                <Form.Group>
-                                    <Form.Label>Website</Form.Label>
-                                    <Form.Control
-                                        value={data?.website}
-                                        disabled
-                                    />
-                                </Form.Group>
-                            </Col>
-                        </Row>
-                        <Row>
-                            <Col>
-                                <Form.Group>
-                                    <Form.Label>Comment</Form.Label>
-                                    <Form.Control
-                                        as="textarea"
-                                        value={data?.comment}
-                                        disabled
-                                    />
-                                </Form.Group>
-                            </Col>
-                        </Row>
-                    </Form>
+                    <DetailView
+                        compact
+                        title={data?.name}
+                        facts={[
+                            { label: "User Name", value: data?.name },
+                            { label: "Email", value: data?.email },
+                            { label: "Website", value: data?.website },
+                        ]}
+                        groups={[{ title: "Comment", wide: true, items: [{ label: "Comment", value: data?.comment }] }]}
+                    />
                 </Modal.Body>
                 <Modal.Footer>
                     <Button onClick={() => dispatch(closeModal())}>Close</Button>

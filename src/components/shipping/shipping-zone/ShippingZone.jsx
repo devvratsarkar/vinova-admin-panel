@@ -1,163 +1,130 @@
 import React from "react";
-import PageHeader from "../../../layouts/layoutcomponents/pageheader";
-import { Button, Card, Col, Row } from "react-bootstrap";
+import { Button, Card } from "react-bootstrap";
 import { useDispatch } from "react-redux";
+import PageHeader from "../../../layouts/layoutcomponents/pageheader";
 import { openModal } from "../../../redux/slices/allModalSlice";
 import { useGetAllZonesQuery } from "../../../redux/features/shippingZoneEndPoints";
 import Loader from "../../../layouts/layoutcomponents/loader";
 import Error from "../../../layouts/layoutcomponents/Error";
 import { hasPermission } from "../../../commondata/permissions";
+import "./ShippingZone.css";
 
 export default function ShippingZone() {
-  const dispatch = useDispatch()
-  const { data, isError, error, isLoading, isFetching, isSuccess } = useGetAllZonesQuery()
-  if (isError) {
-    return <Error error_mes={error} />;
-  }
+  const dispatch = useDispatch();
+  const { data, isError, error, isLoading, isFetching } = useGetAllZonesQuery();
+  if (isError) return <Error error_mes={error} />;
 
-  const role = localStorage.getItem("role")
-  const permissions = JSON.parse(localStorage.getItem("permissions"))
+  const role = localStorage.getItem("role");
+  const permissions = JSON.parse(localStorage.getItem("permissions"));
+  const can = (action) => hasPermission(role, permissions, "ShippingZone", action);
+  const showAdd = can("add");
+  const showEdit = can("edit");
+  const showDelete = can("delete");
 
-  const showAddZone = hasPermission(role, permissions, "ShippingZone", "add")
-  const showEditZone = hasPermission(role, permissions, "ShippingZone", "edit")
-  const showDeleteZone = hasPermission(role, permissions, "ShippingZone", "delete")
+  const zones = Array.isArray(data?.data) ? data.data : [];
+  const open = (componentName, payload) => dispatch(openModal({ componentName, data: payload }));
+
   return (
     <>
-      <PageHeader titles="Shipping Zone" active="Shipping-Zone" items={["Home"]} links={["/dashboard"]} />
-      <Card>
-        {isLoading || isFetching && <Loader />}
-        <Card.Header>
-          <Col as={Col} xl={6} lg={6} md={6} sm={6} xs={12}>
-            <div className="d-flex gap-2">
-              <i className="fe fe-truck custom_icons fs-5 fw-bolder"></i>
-              <p>Shipping Zone</p>
+      <PageHeader titles="Shipping Zone" active="Shipping Zone List" items={["Home"]} links={["/dashboard"]} />
+      {(isLoading || isFetching) && <Loader />}
+
+      <div className="sz-top">
+        <h5>
+          Shipping zones
+          <small>{zones.length} zone{zones.length === 1 ? "" : "s"} · each zone has countries it ships to and the rates charged</small>
+        </h5>
+        {showAdd && (
+          <Button variant="primary" onClick={() => open("AddZone")}><i className="fe fe-plus me-1"></i>Add Zone</Button>
+        )}
+      </div>
+
+      {!isLoading && zones.length === 0 && (
+        <Card><Card.Body><div className="sz-empty">No zones yet.{showAdd && <Button variant="link" onClick={() => open("AddZone")}>Create your first zone</Button>}</div></Card.Body></Card>
+      )}
+
+      {zones.map((item, index) => {
+        const zone = item?._doc || {};
+        const countries = item?.countries || [];
+        const rates = item?.rates || [];
+        return (
+          <div className="sz-zone" key={zone._id || zone.id || index}>
+            <div className="sz-zone-head">
+              <div className="sz-zone-title">
+                <i className="fa fa-map-marker"></i>
+                <div>
+                  <h6>{zone.name || "Unnamed zone"} <span className={`sz-badge ${zone.status ? "on" : "off"}`}>{zone.status ? "Active" : "Inactive"}</span></h6>
+                  <small>{countries.length} countr{countries.length === 1 ? "y" : "ies"} · {rates.length} rate{rates.length === 1 ? "" : "s"}</small>
+                </div>
+              </div>
+              <div className="sz-zone-actions">
+                {showEdit && <Button size="sm" variant="light" onClick={() => open("EditZone", item)}><i className="fa fa-pencil me-1"></i>Edit zone</Button>}
+                {showDelete && (
+                  <Button size="sm" variant="outline-danger" onClick={() => open("DeleteZoneModal", { id: zone.id, url: "delete-zone" })}>
+                    <i className="fa fa-trash me-1"></i>Delete
+                  </Button>
+                )}
+              </div>
             </div>
-          </Col>
-          <Col as={Col} xl={6} lg={6} md={6} sm={6} xs={12}>
-            <div className="d-flex justify-content-end">
-               {
-                showAddZone && ( 
-              <Button className="btn btn-success" variant="success" onClick={() => dispatch(openModal({ componentName: 'AddZone' }))} >
-                Add Zone
-              </Button>
-               )
-              } 
-            </div>
-          </Col>
-        </Card.Header>
-        <Card.Body className="shipping_zone" >
-          {data?.data?.length > 0 ? (
-            data?.data?.map((item, index) => (
-              <Row Row key={index} >
-                <Row>
-                  <Col as={Col} xl={6} lg={4} md={5} sm={2} xs={12} className="d-grid align-items-center mb-2">
-                    <div className="d-flex gap-2 justify-content-between">
-                      <div className="d-flex gap-2 w-100">
-                        <i className="fa fa-map-marker custom_icons fs-5 fw-bolder"></i>
-                        <p className="mb-0">{item?._doc?.name}</p>
+
+            <div className="sz-body">
+              <div className="sz-col">
+                <div className="sz-col-head">
+                  <h6>Countries</h6>
+                  {showEdit && <button type="button" className="sz-add" onClick={() => open("AddZone", item)}>+ Add country</button>}
+                </div>
+                {countries.length === 0 && <div className="sz-empty">No country added to this zone.</div>}
+                {countries.map((country, i) => {
+                  const c = country?._doc || {};
+                  const full = Number(c.avl_states) >= Number(c.total_states);
+                  return (
+                    <div className="sz-row" key={c._id || i}>
+                      <div className="sz-row-main">
+                        <div className="sz-row-name">{c.country_name}</div>
+                        <div className={`sz-row-sub ${full ? "sz-states-full" : "sz-states-part"}`}>{c.avl_states} of {c.total_states} states selected</div>
                       </div>
-                      <p className="text-nowrap">Status: {item?._doc?.status ? 'Active' : 'Inactive'}</p>
+                      <div className="sz-row-actions">
+                        {showEdit && <button type="button" className="sz-icon" title="Choose states" onClick={() => open("SelectStates", country)}><i className="fa fa-pencil"></i></button>}
+                        {showDelete && (
+                          <button type="button" className="sz-icon danger" title="Remove country" onClick={() => open("DeleteZoneModal", { id: c._id || zone._id, url: "delete-shipping-country" })}>
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </Col>
-                  <Col as={Col} xl={6} lg={8} md={7} sm={10} xs={12} className="d-flex flex-wrap gap-3 justify-content-sm-end" >
-                    <Button type="button" className="btn btn-radius" variant="default" onClick={() => { dispatch(openModal({ componentName: 'AddRate', data: item })) }} >
-                      <i className="fa fa-plus-square-o me-2"></i>Add Rate
-                    </Button>
-                     {
-                      showEditZone && ( 
-                    <Button type="button" className="btn btn-radius" variant="default" onClick={() => dispatch(openModal({ componentName: 'AddZone', data: item }))}>
-                      <i className="fa fa-plus-square-o me-2"></i>Add Country
-                    </Button>
-                     )
-                    }
-                    {
-                      showEditZone && ( 
-                    <Button type="button" className="btn btn-radius" variant="default" onClick={() => dispatch(openModal({ componentName: 'EditZone', data: item }))}>
-                      <i className="fa fa-pencil me-2"></i>Edit
-                    </Button>
-                     )
-                    }
-                    {
-                      showDeleteZone && ( 
-                    <Button type="button" className="btn btn-danger" variant="danger" onClick={() => dispatch(openModal({ componentName: 'DeleteZoneModal', data: { id: item?._doc?.id, url: 'delete-zone' } }))}>
-                      <i className="fa fa-trash me-2"></i>Delete
-                    </Button>
-                     )
-                    } 
-                  </Col>
-                </Row>
-                <Row className="my-3 pb-4">
-                  <Col as={Col} xl={6} lg={6} md={6} sm={12} xs={12} className="pe-4 mb-4">
-                    <p className="fw-bold">Countries</p>
-                    {item?.countries?.map((country, i) => (
-                      <Row className="shiping_zone_card mb-2" key={i}>
-                        <Col as={Col} xl={6} lg={6} md={6} sm={6} xs={12}>
-                          <p className="shippin_zone_heading">{country?._doc?.country_name}</p>
-                          <p className="fw-bold">{country?._doc?.avl_states} of {country?._doc?.total_states} states</p>
-                        </Col>
-                        <Col as={Col} xl={6} lg={6} md={6} sm={6} xs={12} className="text-end">
-                           {
-                            showEditZone && ( 
-                          <>
-                            <Button type="button" className="btn rounded-circle close_btn" variant="default" onClick={() => { dispatch(openModal({ componentName: 'DeleteZoneModal', data: { id: country?._doc?._id || item?._doc?._id, url: 'delete-shipping-country' } })) }}><i className="ion-close-round"></i></Button><br />
-                          </>
-                           )
-                          }
-                          {
-                            showDeleteZone && ( 
-                          <p className="color_icon mt-2 btn cursor-pointer px-0 m-0" onClick={() => { dispatch(openModal({ componentName: 'SelectStates', data: country })) }}>
-                            <i className="fa fa-pencil me-2"></i>Edit
-                          </p>
-                           )
-                          } 
-                        </Col>
-                      </Row>
-                    ))}
-                  </Col>
-                  <Col as={Col} xl={6} lg={6} md={6} sm={12} xs={12} className="ps-4" >
-                    <p className="fw-bold">Shipping Rates</p>
-                    {item?.rates?.map((rate, index) => (
-                      <Row className="shiping_zone_card mb-2" key={index}>
-                        <Col as={Col} xl={10} lg={9} md={9} sm={9} xs={12} className="pb-3" >
-                          <p className="">
-                            <span className="shippin_zone_heading">{rate.name} </span>
-                            By {rate?.carrier_id?.name} and takes {rate.delivery_takes} days
-                          </p>
-                          <div className="d-flex gap-2 align-items-center">
-                            <p className="fw-bold mb-0">{rate.mini_order}g - {rate.max_order}g</p>
-                            <Button className="btn btn-pill p-0 px-4 bg-gray text-white" variant="default" >Shipping rate: {rate.rate}</Button>
-                          </div>
-                        </Col>
-                        <Col as={Col} xl={2} lg={3} md={3} sm={3} xs={12} className="text-end" >
-                          <div>
-                             {
-                              showEditZone && ( 
-                            <Button type="button" className="btn rounded-circle close_btn" variant="default" onClick={() => dispatch(openModal({ componentName: 'DeleteZoneModal', data: { id: rate?.id, url: 'delete-rate' } }))}>
-                              <i className="ion-close-round"></i>
-                            </Button>
-                             )
-                            } 
-                          </div>
-                           {
-                            showDeleteZone && ( 
-                          <p className="color_icon mt-2 btn cursor-pointer px-0 m-0" onClick={() => dispatch(openModal({ componentName: 'EditRate', data: { rate, item } }))}>
-                            <i className="fa fa-pencil me-2"></i>Edit
-                          </p>
-                           )
-                          } 
-                        </Col>
-                      </Row>
-                    ))}
+                  );
+                })}
+              </div>
 
-                  </Col>
-                </Row>
-              </Row>))) : (
-            <p>No Zones Available</p>
-          )
-          }
-        </Card.Body >
-      </Card >
-
+              <div className="sz-col">
+                <div className="sz-col-head">
+                  <h6>Shipping rates</h6>
+                  <button type="button" className="sz-add" onClick={() => open("AddRate", item)}>+ Add rate</button>
+                </div>
+                {rates.length === 0 && <div className="sz-empty">No shipping rate yet. Customers cannot be charged shipping in this zone.</div>}
+                {rates.map((rate, i) => (
+                  <div className="sz-row" key={rate.id || i}>
+                    <div className="sz-row-main">
+                      <div className="sz-row-name">{rate.name}<span className="sz-chip">Rate {rate.rate}</span></div>
+                      <div className="sz-row-sub">
+                        {rate.mini_order}g – {rate.max_order}g · {rate?.carrier_id?.name || "No carrier"} · {rate.delivery_takes} day{Number(rate.delivery_takes) === 1 ? "" : "s"}
+                      </div>
+                    </div>
+                    <div className="sz-row-actions">
+                      {showEdit && <button type="button" className="sz-icon" title="Edit rate" onClick={() => open("EditRate", { rate, item })}><i className="fa fa-pencil"></i></button>}
+                      {showDelete && (
+                        <button type="button" className="sz-icon danger" title="Remove rate" onClick={() => open("DeleteZoneModal", { id: rate?.id, url: "delete-rate" })}>
+                          <i className="fa fa-trash"></i>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </>
   );
 }

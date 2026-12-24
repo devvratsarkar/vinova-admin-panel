@@ -1,148 +1,56 @@
-import React, { useEffect } from 'react';
-import { Card, Col, Row, Form, Button } from 'react-bootstrap';
-import { useFormik } from 'formik';
-import * as Yup from 'yup';
-import SunEditor from 'suneditor-react';
-import { options_for_sunEditor } from '../../commondata/formEditorOptions';
-import PageHeader from '../../layouts/layoutcomponents/pageheader';
-import toast from 'react-hot-toast';
-import Loader from "../../layouts/layoutcomponents/loader"
-import { useParams } from 'react-router-dom';
-import { useAddFaqMutation, useGetAllFaqQuery, useGetSingleFaqQuery } from '../../redux/features/faqAPIEndPoint';
-import { faqValidationSchema } from '../../commondata/formvalidations';
+import React from "react";
+import { Col, Row } from "react-bootstrap";
+import { Link, useParams } from "react-router-dom";
+import PageHeader from "../../layouts/layoutcomponents/pageheader";
+import Loader from "../../layouts/layoutcomponents/loader";
+import { usePermissions } from "../../commondata/usePermissions";
+import { useGetSingleFaqQuery } from "../../redux/features/faqAPIEndPoint";
+import "../inventory-with-variant/inventory.css";
+import "../blogs/BlogForm.css";
 
 export default function ViewFaqs() {
-  const { id } = useParams()
+  const { id } = useParams();
+  const { can } = usePermissions();
+  const { data, isLoading } = useGetSingleFaqQuery(id);
+  // the API returns one FAQ; older/translated responses may wrap it in an array
+  const raw = data?.data;
+  const faq = (Array.isArray(raw) ? raw[0] : raw) || {};
+  const active = faq.status === true || faq.status === "true";
 
-  const initialValues = {
-    question: "",
-    answer: "",
-    status: true
-  }
-
-  // const courses = coursesData?.data || []
-
-  const { refetch } = useGetAllFaqQuery()
-
-  const { data, isLoading: singleDataLoading, refetch: singleDataRefetch, isSuccess } = useGetSingleFaqQuery(id)
-  const singleData = data?.data || []
-
-  const [addFaqs, { isLoading: loadingAddFaq }] = useAddFaqMutation();
-
-  const formik = useFormik({
-    initialValues,
-    validationSchema: faqValidationSchema,
-    onSubmit: async (values) => {
-      try {
-        const resp = await addFaqs(values)
-        if (resp?.data?.http_status_code === 201) {
-          refetch()
-          toast.success(resp?.data?.message)
-          navigate("/faqs-list")
-        } else {
-          toast.error(resp?.data?.message)
-        }
-      } catch (err) {
-        console.error('Failed to submit FAQ:', err);
-      }
-    }
-  });
-
-  useEffect(() => {
-    if (singleData && isSuccess) {
-      formik.setFieldValue('question', singleData?.question);
-      formik.setFieldValue('answer', singleData?.answer);
-      formik.setFieldValue('status', singleData?.status);
-    }
-  }, [singleData, isSuccess]);
   return (
     <>
-      {
-         loadingAddFaq && <Loader /> || singleDataLoading && <Loader />
-      }
       <Row>
         <Col>
-          <PageHeader
-            titles="FAQs"
-            active="View FAQs"
-            items={["Home", "FAQs Details"]}
-            links={["/dashboard", "/cms/faqs"]}
-          />
+          <PageHeader titles="FAQs" active="View FAQs" items={["Home", "FAQs Details"]} links={["/dashboard", "/cms/faqs"]} />
         </Col>
       </Row>
-      <Row>
-        <Col>
-          <Card>
-            <Card.Body>
-              <Form onSubmit={formik.handleSubmit}>
-                <Row>
-                  <Col md={6}>
-                    <Form.Group className="mb-3">
-                      <Form.Label>Status <span className='text-danger'>*</span></Form.Label>
-                      <Form.Select
-                        name='status'
-                        value={formik.values.status}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        isInvalid={formik.touched.status && !!formik.errors.status}
-                        disabled
-                      >
-                        <option value={true}>Active</option>
-                        <option value={false}>Inactive</option>
-                      </Form.Select>
-                      {formik.touched.status && formik.errors.status && (
-                        <Form.Text className="text-danger">{formik.errors.status}</Form.Text>
-                      )}
-                    </Form.Group>
-                  </Col>
-                </Row>
 
-                <Form.Group className="mb-3">
-                  <Form.Label>Question <span className='text-danger'>*</span></Form.Label>
-                  <Form.Control
-                    as="textarea"
-                    rows={3}
-                    name="question"
-                    value={formik.values.question}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    isInvalid={formik.touched.question && !!formik.errors.question}
-                    placeholder="Enter the question"
-                    disabled
-                  />
-                  {formik.touched.question && formik.errors.question && (
-                    <Form.Text className="text-danger">{formik.errors.question}</Form.Text>
-                  )}
-                </Form.Group>
-
-                <Form.Group className="mb-3">
-                  <Form.Label>Answer <span className='text-danger'>*</span></Form.Label>
-                  <SunEditor
-                    setOptions={options_for_sunEditor}
-                    setContents={formik.values.answer}
-                    onChange={(content) => {
-                      formik.setFieldValue('answer', content);
-                    }}
-                    onBlur={() => formik.setFieldTouched('answer', true)}
-                    disable
-                  />
-                  {formik.touched.answer && formik.errors.answer && (
-                    <Form.Text className="text-danger">{formik.errors.answer}</Form.Text>
-                  )}
-                </Form.Group>
-
-                {/* <div className="d-flex justify-content-center">
-                  <Button
-                    variant="primary"
-                    type="submit">
-                    Save
-                  </Button>
-                </div> */}
-              </Form>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
+      {isLoading ? (
+        <Loader />
+      ) : (
+        <>
+          <div className="inv-hero">
+            <div>
+              <h4>FAQ{faq.status !== undefined && <span className={`inv-pill ${active ? "ok" : "bad"}`}>{active ? "Active" : "Inactive"}</span>}</h4>
+              <small>{faq.updatedAt ? `Last updated ${new Date(faq.updatedAt).toLocaleDateString()}` : ""}</small>
+            </div>
+            <div className="inv-hero-actions">
+              <Link to="/cms/faqs" className="btn btn-light">Back</Link>
+              {can("Faqs", "edit") && <Link to={`/cms/faqs/edit/${id}`} className="btn btn-primary"><i className="fe fe-edit me-1"></i>Edit FAQ</Link>}
+            </div>
+          </div>
+          <section className="bf-card">
+            <div className="bf-card-head"><h5>Question</h5></div>
+            <div className="bf-card-body"><p className="mb-0 fw-semibold" style={{ fontSize: 16, color: "#1d2547", whiteSpace: "pre-wrap" }}>{faq.question || "—"}</p></div>
+          </section>
+          <section className="bf-card">
+            <div className="bf-card-head"><h5>Answer</h5></div>
+            <div className="bf-card-body">
+              {faq.answer ? <div className="rich-text" dangerouslySetInnerHTML={{ __html: faq.answer }} /> : <span className="text-muted">No answer added.</span>}
+            </div>
+          </section>
+        </>
+      )}
     </>
   );
 }

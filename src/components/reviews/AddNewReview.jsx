@@ -81,7 +81,7 @@ export default function AddNewReview() {
       {/* {isUserLoading || isPackageLoading || isEquipmentLoading || isLoading && <Loader />} */}
       <Row className="align-items-center">
         <Col className="text-start">
-          <PageHeader titles={`${type} Review`} active={`Add ${type} Review`} items={["Home", `View All ${type} Reviews`]} links={["/dashboard", '']} />
+          <PageHeader titles={`${type} Review`} active={`Add ${type} Review`} items={["Home", `View All ${type} Reviews`]} links={["/dashboard", "/reviews"]} />
         </Col>
       </Row>
       <Row>

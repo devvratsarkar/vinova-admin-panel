@@ -10,7 +10,6 @@ import moment from "moment";
 import useDebounce from "../../hooks/useDebounce";
 import MuiDataTable from "../common/MuiDataTable";
 import DateRangeFields from "../common/DateRangeFields";
-import { allow } from "../../commondata/permissions";
 
 const fieldStyle = { borderColor: '#e8edf3', borderRadius: 10, fontSize: 13, backgroundColor: '#fff' }
 
@@ -122,23 +121,13 @@ export default function Wishlist() {
           <OverlayTrigger placement="top" overlay={<Tooltip>View</Tooltip>}>
             <Button
               type="button"
-              className="btn btn-icon btn-primary me-2"
+              className="btn btn-icon btn-primary"
               variant=""
               onClick={() => dispatch(openModal({ componentName: "ViewWishlist", data: row }))}
             >
               <i className="fe fe-eye"></i>
             </Button>
           </OverlayTrigger>
-          {allow("Wishlist", "delete") && (
-<OverlayTrigger placement="top" overlay={<Tooltip>Delete</Tooltip>}>
-            <Button
-              className="btn btn-icon btn-danger border-danger"
-              onClick={() => dispatch(openModal({ componentName: "RemoveWishlist", data: { wishlistId: row?.id } }))}
-            >
-              <i className="fe fe-trash"></i>
-            </Button>
-          </OverlayTrigger>
-)}
         </div>
       ),
     },
@@ -148,7 +137,7 @@ export default function Wishlist() {
     <>
       <Row className="align-items-center">
         <Col>
-          <PageHeader titles="Wishlist" active="wishlist" items={["Home"]} links={["/dashboard"]} />
+          <PageHeader titles="Wishlist" active="Wishlist List" items={["Home"]} links={["/dashboard"]} />
         </Col>
       </Row>
       <Row>

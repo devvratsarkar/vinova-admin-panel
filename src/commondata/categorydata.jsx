@@ -15,6 +15,7 @@ import { TrashActions } from "../components/common/ListFilters";
 import { catalogueSlice } from "../redux/services/catalogueSlice";
 import { useExportAction } from "../utils/fileDownload";
 
+import { DateTimeCell, AmountCell } from "../components/common/tableCells";
 const fieldStyle = { borderColor: "#e8edf3", borderRadius: 10, fontSize: 13, backgroundColor: "#fff" };
 const TYPES = [
   { value: "", label: "All types" },
@@ -199,7 +200,7 @@ export const CategoryDataTable = ({ viewingTrash = false }) => {
       label: "Created At",
       minWidth: 190,
       flex: 0.8,
-      render: (row) => row?.createdAt ? moment(row.createdAt).format("DD-MM-YYYY [at] hh:mm A") : "",
+      render: (row) => <DateTimeCell value={row?.createdAt} />,
     },
     {
       id: "action",

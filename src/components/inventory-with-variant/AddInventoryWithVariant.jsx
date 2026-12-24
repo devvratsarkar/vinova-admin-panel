@@ -183,7 +183,7 @@ const AddInventoryWithVariant = () => {
       {isLoading && <Loader />}
       <div>
         <PageHeader
-          titles="Stocks-Inventory"
+          titles="Inventory"
           active={["Add Inventory"]}
           items={["Home", "Inventory List"]}
           links={["/dashboard", "/stocks/inventory"]}

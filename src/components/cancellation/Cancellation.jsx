@@ -9,7 +9,7 @@ export default function Cancellation() {
 
       <Row className="align-items-center">
         <Col>
-          <PageHeader titles="Cancellation" active="Cancellation" items={["Home"]} links={["/dashboard"]} />
+          <PageHeader titles="Cancellation" active="Cancellation List" items={["Home"]} links={["/dashboard"]} />
         </Col>
       </Row>
       <Row>

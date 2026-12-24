@@ -10,7 +10,7 @@ export default function AllReviews() {
     <>
       <Row className="align-items-center">
         <Col>
-          <PageHeader titles="All Reviews" active="All Review" items={["Home"]} links={["/dashboard"]} />
+          <PageHeader titles="All Reviews" active="All Reviews" items={["Home"]} links={["/dashboard"]} />
         </Col>
         {/* <Col className="text-end d-flex justify-content-end gap-4">
           <Link to={``} className="btn btn-success text-white me-3">

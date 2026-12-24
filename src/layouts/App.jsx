@@ -5,6 +5,10 @@ import Footer from "./layoutcomponents/footer";
 import { Outlet } from "react-router-dom";
 import Modal from "./modal/Modal";
 import Loader from "./layoutcomponents/loader";
+import "./layoutcomponents/shell.css";
+import "./layoutcomponents/table-buttons.css";
+import "./layoutcomponents/page-actions.css";
+import "./layoutcomponents/forms.css";
 
 const RightSidebar = lazy(() =>
   import("./layoutcomponents/rightsidebar").then((m) => ({ default: m.RightSidebar }))

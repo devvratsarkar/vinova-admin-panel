@@ -125,6 +125,18 @@ export const AddNewCategorySchema = Yup.object().shape({
         }),
     otherwise: () => Yup.mixed().notRequired(),
   }),
+  sales_banner_image: Yup.mixed().when("is_sales_banner", {
+    is: true,
+    then: () =>
+      Yup.mixed()
+        .required("Sales Banner Image is required")
+        .test("fileOrUrl", "Sales Banner Image is required", (value) => {
+          if (typeof value === "string" && value.trim().length > 0) return true;
+          if (value instanceof File) return true;
+          return false;
+        }),
+    otherwise: () => Yup.mixed().notRequired(),
+  }),
   product_type: Yup.string().required("Product Type is required"),
   banner_one: Yup.mixed().required("This field is required"),
   banner_two: Yup.mixed().required("This field is required"),

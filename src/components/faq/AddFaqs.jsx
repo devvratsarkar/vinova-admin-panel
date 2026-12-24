@@ -4,6 +4,7 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import SunEditor from 'suneditor-react';
 import { options_for_sunEditor } from '../../commondata/formEditorOptions';
+import '../blogs/BlogForm.css';
 import PageHeader from '../../layouts/layoutcomponents/pageheader';
 import toast from 'react-hot-toast';
 import Loader from "../../layouts/layoutcomponents/loader"
@@ -56,9 +57,9 @@ export default function AddFaqs() {
       </Row>
       <Row>
         <Col>
-          <Card>
-            <Card.Body>
-              <Form onSubmit={formik.handleSubmit}>
+          <div className="bf-hero"><div><h4>Add FAQ</h4><small>Create a new question and answer</small></div></div>
+      <Form onSubmit={formik.handleSubmit}>
+        <section className="bf-card"><div className="bf-card-body">
                 <Row>
                   <Col md={6}>
                     <Form.Group className="mb-3">
@@ -112,16 +113,12 @@ export default function AddFaqs() {
                   )}
                 </Form.Group>
 
-                <div className="d-flex justify-content-center">
-                  <Button
-                    variant="primary"
-                    type="submit">
-                    Save
-                  </Button>
-                </div>
-              </Form>
-            </Card.Body>
-          </Card>
+                </div></section>
+        <div className="bf-actions">
+          <Button variant="light" type="button" onClick={() => navigate('/cms/faqs')}>Cancel</Button>
+          <Button variant="primary" type="submit">Save FAQ</Button>
+        </div>
+      </Form>
         </Col>
       </Row>
     </>

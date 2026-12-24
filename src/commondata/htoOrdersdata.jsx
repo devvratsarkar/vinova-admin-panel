@@ -10,6 +10,7 @@ import Loader from "../layouts/layoutcomponents/loader";
 import MuiDataTable from "../components/common/MuiDataTable";
 import DateRangeFields from "../components/common/DateRangeFields";
 
+import { DateTimeCell, AmountCell } from "../components/common/tableCells";
 function capitalizeFirstLetter(word) {
   return word?.charAt(0).toUpperCase() + word?.slice(1).toLowerCase();
 }
@@ -127,7 +128,7 @@ export const HtoOrdersDataTable = () => {
       id: "date",
       label: "Order Date",
       width: 180,
-      render: (row) => row?.createdAt ? moment(row.createdAt).format("DD-MM-YYYY [at] hh:mm A") : "",
+      render: (row) => <DateTimeCell value={row?.createdAt} />,
     },
     {
       id: "customer",
@@ -139,37 +140,8 @@ export const HtoOrdersDataTable = () => {
     {
       id: "total",
       label: "Total",
-      numeric: true,
-      nowrap: true,
-      minWidth: 160,
-      flex: 0.9,
-      render: (row) => `${row?.currency ?? ""}${row?.total_amount ?? ""}`,
-    },
-    {
-      id: "payment",
-      label: "Payment",
-      width: 150,
-      render: (row) => {
-        if (row?.payment_status === "Pending") {
-          return (
-            <Button variant="" className="btn btn-danger text-light">
-              Failed
-            </Button>
-          );
-        }
-        if (row?.payment_status === "Paid") {
-          return (
-            <button className="btn custum-paid-color text-light px-5" type="button">
-              {row?.payment_status}
-            </button>
-          );
-        }
-        return (
-          <button className="btn custum-failed-color text-light px-4" type="button">
-            {row?.payment_status}
-          </button>
-        );
-      },
+      minWidth: 110,
+      render: (row) => <AmountCell amount={row?.total_amount} currency={row?.currency} paymentStatus={row?.payment_status} />,
     },
     {
       id: "status",

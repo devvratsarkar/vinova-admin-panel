@@ -135,7 +135,7 @@ export default function EditOptometristStore() {
       <Row className="align-items-center">
         <Col className="text-start">
           <PageHeader
-            titles="Lens Store"
+            titles="Optometrist Store"
             active="Edit Optometrist Store"
             items={["Home", "Optometrist Store List"]}
             links={["/dashboard", "/optometrist/all-stores"]}

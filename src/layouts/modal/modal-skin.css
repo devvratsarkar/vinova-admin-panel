@@ -1,0 +1,72 @@
+/* Global skin for every react-bootstrap modal (edit / delete / restore / forms).
+   Modals that ship their own design use the `.am` class and are left alone. */
+.modal:not(.am) .modal-content {
+  border-radius: 16px !important;
+  box-shadow: 0 24px 60px rgba(20, 28, 62, 0.28);
+  overflow: hidden;
+}
+.modal:not(.am) .modal-header {
+  align-items: center;
+  padding: 16px 22px;
+  background: #fff;
+  border-bottom: 1px solid #e8edf3;
+}
+.modal:not(.am) .modal-header .modal-title,
+.modal:not(.am) .modal-header h4.modal-title {
+  font-size: 17px;
+  font-weight: 700 !important;
+  color: #1d2547;
+  text-align: left !important;
+  flex: 1;
+}
+.modal:not(.am) .modal-header .btn-close {
+  width: 32px; height: 32px; padding: 0 !important; margin: 0 0 0 12px !important;
+  border-radius: 50%; background-color: #f1f3f9; opacity: 1; display: grid; place-items: center;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%231d2547'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/%3e%3c/svg%3e");
+  background-repeat: no-repeat; background-position: center; background-size: 11px; transition: background-color .15s;
+}
+.modal:not(.am) .modal-header .btn-close:has(i) { background-image: none; }
+.modal:not(.am) .modal-header .btn-close:hover { background-color: #e1e5f2; }
+.modal:not(.am) .modal-header .btn-close i { font-size: 13px; line-height: 1; }
+.modal:not(.am) .modal-body { padding: 20px 22px; color: #3b4468; }
+.modal:not(.am) .modal-body label,
+.modal:not(.am) .modal-body .form-label { font-size: 13px; font-weight: 600; color: #4a5378; margin-bottom: 6px; }
+.modal:not(.am) .modal-body .form-control,
+.modal:not(.am) .modal-body .form-select { border-color: #e1e6f0; border-radius: 10px; }
+.modal:not(.am) .modal-body .form-control:focus,
+.modal:not(.am) .modal-body .form-select:focus { border-color: var(--primary-bg-color, #2f3a8f); box-shadow: 0 0 0 3px rgba(47, 58, 143, .12); }
+.modal:not(.am) .modal-footer {
+  padding: 14px 22px;
+  background: #f8fafc;
+  border-top: 1px solid #e8edf3;
+  gap: 8px;
+}
+.modal:not(.am) .modal-footer > * { margin: 0 !important; }
+.modal:not(.am) .modal-footer .btn,
+.modal:not(.am) .modal-body .btn[type="submit"] { border-radius: 10px; font-weight: 600; padding: 8px 20px; }
+.modal:not(.am) .cancel_button { background: #fff; border: 1px solid #d9dfec; color: #4a5378; }
+.modal:not(.am) .cancel_button:hover { background: #f1f3f9; }
+.modal-backdrop.show { opacity: .5; backdrop-filter: blur(2px); }
+
+/* Delete / confirm dialogs: a footer with a danger button and a short centred message */
+.modal:not(.am) .modal-content:has(.modal-footer .btn-danger) .modal-header {
+  border-bottom: 0; padding-bottom: 0; justify-content: center;
+}
+.modal:not(.am) .modal-content:has(.modal-footer .btn-danger) .modal-header .modal-title { text-align: center !important; }
+.modal:not(.am) .modal-content:has(.modal-footer .btn-danger) .modal-body { text-align: center; padding: 8px 28px 22px; font-size: 14.5px; }
+.modal:not(.am) .modal-content:has(.modal-footer .btn-danger) .modal-body::before {
+  content: "!";
+  display: grid; place-items: center;
+  width: 56px; height: 56px; margin: 14px auto 14px;
+  border-radius: 50%; background: #fdecec; color: #d32f2f;
+  font-size: 28px; font-weight: 800;
+  box-shadow: 0 0 0 8px #fff6f6;
+}
+.modal:not(.am) .modal-content:has(.modal-footer .btn-danger) .modal-footer { background: #fff; border-top: 0; justify-content: center; padding-bottom: 24px; }
+.modal:not(.am) .modal-content:has(.modal-footer .btn-danger) .modal-footer .btn { min-width: 110px; }
+
+/* Restore dialogs */
+.modal:not(.am) .modal-content:has(.modal-footer .btn-success) .modal-header { border-bottom: 0; padding-bottom: 0; justify-content: center; }
+.modal:not(.am) .modal-content:has(.modal-footer .btn-success) .modal-header .modal-title { text-align: center !important; }
+.modal:not(.am) .modal-content:has(.modal-footer .btn-success) .modal-body { text-align: center; padding: 8px 28px 22px; }
+.modal:not(.am) .modal-content:has(.modal-footer .btn-success) .modal-footer { background: #fff; border-top: 0; justify-content: center; padding-bottom: 24px; }

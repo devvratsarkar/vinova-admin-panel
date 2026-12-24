@@ -1,0 +1,77 @@
+/* Shared look for the app frame: sidebar, navbar and footer */
+:root {
+  --shell-surface: #fff;
+  --shell-border: #eaecf4;
+  --shell-text: #575d78;
+  --shell-hover: #f6f7fc;
+  --shell-accent: var(--primary-bg-color, #293896);
+  --shell-accent-soft: #eef0fc;
+}
+
+/* Navbar */
+.app .app-header.header {
+  min-height: 74px;
+  background: var(--shell-surface) !important;
+  border-bottom: 1px solid var(--shell-border) !important;
+  box-shadow: none !important;
+}
+
+.app .app-header .app-sidebar__toggle {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--shell-border);
+  border-radius: 10px;
+  background: var(--shell-surface);
+  color: var(--shell-accent);
+  box-shadow: none;
+}
+
+.app .app-header .app-sidebar__toggle::before {
+  line-height: 1;
+}
+
+.app .app-header .app-sidebar__toggle:hover {
+  background: var(--shell-accent-soft);
+}
+
+.app .app-header .header-menu-search__field,
+.app .app-header .country-dropdown.dropdown-toggle,
+.app .app-header .live-clock,
+.app .app-header .header-right-icons .nav-link.icon {
+  border: 1px solid var(--shell-border) !important;
+  border-radius: 10px !important;
+  background: var(--shell-surface) !important;
+  box-shadow: none !important;
+}
+
+.app .app-header .header-menu-search__field {
+  background: var(--shell-hover) !important;
+}
+
+.app .app-header .header-menu-search__field:focus-within {
+  border-color: var(--shell-accent) !important;
+  background: var(--shell-surface) !important;
+}
+
+.app .app-header .country-dropdown.dropdown-toggle:hover,
+.app .app-header .header-right-icons .nav-link.icon:hover {
+  background: var(--shell-accent-soft) !important;
+}
+
+/* Footer */
+.app .page .footer {
+  padding-block: 18px;
+  background: var(--shell-surface) !important;
+  border-top: 1px solid var(--shell-border) !important;
+  color: var(--shell-text) !important;
+  font-size: 13px;
+}
+
+.app .page .footer a {
+  color: var(--shell-accent) !important;
+  font-weight: 600;
+}

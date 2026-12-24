@@ -1,18 +1,14 @@
 import React, { useState } from "react";
-import { Button, Card, Col, Form, Row } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
-import logo from "../../assets/images/brand/logo.png";
 import { useFormik } from "formik";
 import * as Yup from "yup"; // Import Yup for validation
-
-import Loader from "../layoutcomponents/loader";
+import { FiKey, FiMail } from "react-icons/fi";
 import { publicRequest } from "../../utils/baseApi";
 import toast from "react-hot-toast";
+import { AuthField, AuthHeader, AuthSubmit, BackToLogin } from "./authFields";
 
 function ResetEmail() {
     const [loader, setLoader] = useState(false);
-
-    const navigate = useNavigate();
+    const [sentTo, setSentTo] = useState("");
     document.querySelector("body").classList.add("login-img");
 
     const validationSchema = Yup.object().shape({
@@ -25,7 +21,7 @@ function ResetEmail() {
         email: "",
     };
 
-    const { values, errors, handleBlur, touched, handleChange, handleSubmit } =
+    const formik =
         useFormik({
             initialValues: initialValues,
             validationSchema: validationSchema,
@@ -36,72 +32,38 @@ function ResetEmail() {
                     if (res.data.http_status_code === 200) {
                         setLoader(false);
                         toast.success(res.data.message);
-                        navigate("/");
+                        setSentTo(values.email);
                     }
                 } catch (error) {
-                    console.log(error);
                     setLoader(false);
-                    console.log(Date());
-                    toast.error(error.response.data.message);
+                    toast.error(error.response?.data?.message || error.message);
                 }
             },
         });
 
+    if (sentTo) {
+        return (
+            <>
+                <AuthHeader icon={FiMail} title="Check your email">
+                    We sent password reset instructions to <strong>{sentTo}</strong>.
+                    If you don&apos;t see it, check your spam folder.
+                </AuthHeader>
+                <BackToLogin />
+            </>
+        );
+    }
+
     return (
         <>
-            {loader && <Loader />}
-            <Row>
-                <Col lg={4} md={6} sm={8} xs={11} className="d-block mx-auto">
-                    <Card>
-                        <div className="text-center mt-3">
-                            <img
-                                src={logo}
-                                className="header-brand-img"
-                                alt="logo"
-                            />
-                        </div>
-                        <Card.Body>
-                            <Form onSubmit={handleSubmit}>
-                                <span className="login100-form-title">Reset Password</span>
-                                <Row className="mb-3">
-                                    <Form.Group>
-                                        <div className="input-icon">
-                                            <span className="input-icon-addon">
-                                                <i
-                                                    className="fe fe-mail fs-5"
-                                                    style={{ fontWeight: 500 }}
-                                                ></i>
-                                            </span>
-                                            <input
-                                                type="text"
-                                                className="form-control"
-                                                placeholder="Email"
-                                                name="email"
-                                                onChange={handleChange}
-                                                onBlur={handleBlur}
-                                                value={values.email}
-                                            />
-                                        </div>
-                                        {errors.email && touched.email ? (
-                                            <p className={`error`}>{errors.email}</p>
-                                        ) : null}
-                                    </Form.Group>
-                                </Row>
-
-                                <Row className="mb-3 m-0">
-                                    <Button
-                                        type="submit"
-                                        className="btn btn-primary"
-                                        variant="primary"
-                                    >
-                                        Submit
-                                    </Button>
-                                </Row>
-                            </Form>
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
+            <AuthHeader icon={FiKey} title="Forgot password?">
+                Enter your email and we&apos;ll send you instructions to reset it.
+            </AuthHeader>
+            <form onSubmit={formik.handleSubmit} noValidate>
+                <AuthField label="Email" name="email" type="email" icon={FiMail} formik={formik}
+                    placeholder="you@example.com" autoComplete="email" autoFocus />
+                <AuthSubmit loading={loader} loadingText="Sending...">Send reset link</AuthSubmit>
+            </form>
+            <BackToLogin />
         </>
     );
 }

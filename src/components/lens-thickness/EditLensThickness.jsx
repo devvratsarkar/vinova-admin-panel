@@ -10,7 +10,7 @@ export default function EditLensThickness() {
         <>
             <Row>
                 <Col>
-                    <PageHeader titles={`Refractive Index (${activeTab?.toUpperCase()})`} active="Edit Refractive Index" items={["Home", "Refractive Index List"]} links={["/dashoard", "/catalogue/lens-thickness"]} />
+                    <PageHeader titles={`Refractive Index (${activeTab?.toUpperCase()})`} active="Edit Refractive Index" items={["Home", "Refractive Index List"]} links={["/dashboard", "/catalogue/lens-thickness"]} />
                 </Col>
             </Row>
 
