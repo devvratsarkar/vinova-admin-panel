@@ -108,8 +108,9 @@ export default function EditCategoryForm({ lang }) {
 
   const productTypeOption = [
     { label: "Frame", value: "Frame" },
-    { label: "Contact Lens", value: "Contact Lens" },
+    { label: "Contact Lens", value: "Contact-Lens" },
     { label: "Sunglasses", value: "Sunglasses" },
+    { label: "Accessories", value: "Accessories" },
   ];
 
   const handleScrollToError = async () => {

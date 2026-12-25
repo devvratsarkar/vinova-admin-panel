@@ -1,0 +1,22 @@
+/* Image preview lightbox */
+.ip .modal-content { background: #0f1426; border: 0; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 70px rgba(8, 12, 30, .55); }
+.ip-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: #171d36; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.ip-title { min-width: 0; color: #fff; }
+.ip-title strong { display: block; font-size: .95rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ip-title small { color: #9aa3c7; font-size: .75rem; }
+.ip-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.ip-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: rgba(255, 255, 255, .08); color: #e6e9f8; cursor: pointer; text-decoration: none; transition: background .15s; }
+.ip-btn:hover { background: rgba(255, 255, 255, .18); color: #fff; }
+.ip-btn:disabled { opacity: .35; cursor: default; }
+.ip-zoom { min-width: 46px; text-align: center; color: #c7cdea; font-size: .78rem; font-variant-numeric: tabular-nums; }
+.ip-sep { width: 1px; height: 20px; background: rgba(255, 255, 255, .14); margin: 0 4px; }
+
+.ip-stage { position: relative; height: min(72vh, 760px); overflow: auto; display: flex; background-color: #1b2140;
+  background-image: linear-gradient(45deg, #232a4d 25%, transparent 25%), linear-gradient(-45deg, #232a4d 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #232a4d 75%), linear-gradient(-45deg, transparent 75%, #232a4d 75%);
+  background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0; }
+.ip-stage img { margin: auto; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; cursor: zoom-in; user-select: none; transition: transform .15s ease; transform-origin: center; }
+.ip-stage.is-zoomed img { cursor: zoom-out; max-width: none; max-height: none; }
+.ip-empty { margin: auto; color: #9aa3c7; text-align: center; padding: 40px; }
+.ip-empty i { font-size: 2.4rem; display: block; margin-bottom: 8px; opacity: .7; }
+.ip-hint { padding: 8px 16px; text-align: center; color: #7f89b3; font-size: .72rem; background: #171d36; border-top: 1px solid rgba(255, 255, 255, .06); }
+@media (max-width: 575px) { .ip-hint { display: none; } .ip-stage { height: 64vh; } }

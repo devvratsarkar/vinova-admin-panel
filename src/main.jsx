@@ -14,6 +14,9 @@ import Authlogin from './layouts/auth/authlogin';
 import ResetEmail from './layouts/auth/resetEmail';
 import ChangePassword from './layouts/auth/changePassword';
 import Loader from './layouts/layoutcomponents/loader';
+import { installFileInputGuard } from './utils/fileGuard';
+
+installFileInputGuard(); // refuse wrong / dangerous files before any form handler sees them
 
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
