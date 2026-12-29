@@ -38,6 +38,13 @@ export const materialAPIEndPoint = catalogueSlice.injectEndpoints({
             }),
             invalidatesTags: ["Materials"],
         }),
+        restoreMaterial: builder.mutation({
+            query: (id) => ({
+                url: `/restore-material/${id}`,
+                method: "PUT",
+            }),
+            invalidatesTags: ["Materials"],
+        }),
         updateMaterialStatus: builder.mutation({
             query: (id) => ({
                 url: `/material-status/${id}`,
@@ -54,6 +61,7 @@ export const {
     useAddMaterialMutation,
     useUpdateMaterialMutation,
     useDeleteMaterialMutation,
+    useRestoreMaterialMutation,
     useUpdateMaterialStatusMutation,
 } = materialAPIEndPoint;
 

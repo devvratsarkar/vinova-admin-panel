@@ -1,11 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
 import { Row, Col, Card } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { ContactLensTypeDataTable } from "../../commondata/contactLensTypeDataTable";
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
 import { allow } from "../../commondata/permissions";
+import { TrashButton } from "../common/ListFilters";
 
 export default function ContactLensType() {
+    const [viewingTrash, setViewingTrash] = useState(false);
     return (
         <>
             <Row className="align-items-center">
@@ -26,13 +28,14 @@ export default function ContactLensType() {
                         Add Contact Lens Type
                     </Link>
                     )}
+                    <TrashButton show={allow("ContactLensType", "view-trash")} viewing={viewingTrash} onToggle={() => setViewingTrash((value) => !value)} label="Contact lens type trash" backLabel="All types" />
                 </Col>
             </Row>
             <Row>
                 <Col>
                     <Card>
                         <Card.Body className="data_table">
-                            <ContactLensTypeDataTable />
+                            <ContactLensTypeDataTable viewingTrash={viewingTrash} />
                         </Card.Body>
                     </Card>
                 </Col>

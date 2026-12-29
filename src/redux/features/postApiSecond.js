@@ -104,7 +104,7 @@ export const allPostApiCall = postApiDataSlice.injectEndpoints({
     }),
     restoreDeletedBlogCategory: builder.mutation({
       query: (cateId) => ({
-        url: `/delete-blog-category/${cateId}`,
+        url: `/restore-blog-category/${cateId}`,
         method: "PUT",
         // body: cateData,
       }),

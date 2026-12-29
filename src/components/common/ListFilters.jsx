@@ -136,15 +136,14 @@ export function withTrash(query, viewingTrash) {
   return viewingTrash ? { ...query, trash: true } : query;
 }
 
+// In the trash a record can only be restored: permanent delete is not offered (`onDelete` is kept only so old callers still work).
+// eslint-disable-next-line no-unused-vars
 export function TrashActions({ viewingTrash, onRestore, onDelete, children }) {
   if (!viewingTrash) return children;
   return (
     <>
       <OverlayTrigger placement="top" overlay={<Tooltip>Restore</Tooltip>}>
         <Button type="button" className="btn btn-icon btn-warning" variant="" onClick={onRestore}><i className="fe fe-refresh-ccw text-white"></i></Button>
-      </OverlayTrigger>
-      <OverlayTrigger placement="top" overlay={<Tooltip>Delete</Tooltip>}>
-        <Button type="button" className="btn btn-icon btn-danger" variant="" onClick={onDelete}><i className="fe fe-trash text-white"></i></Button>
       </OverlayTrigger>
     </>
   );

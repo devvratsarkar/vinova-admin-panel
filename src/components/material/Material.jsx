@@ -1,11 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
 import { Row, Col, Card } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { MaterialDataTable } from "../../commondata/materialDataTable";
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
 import { allow } from "../../commondata/permissions";
+import { TrashButton } from "../common/ListFilters";
 
 export default function Material() {
+    const [viewingTrash, setViewingTrash] = useState(false);
     return (
         <>
             <Row className="align-items-center">
@@ -23,13 +25,14 @@ export default function Material() {
                         Add Material
                     </Link>
                     )}
+                    <TrashButton show={allow("Material", "view-trash")} viewing={viewingTrash} onToggle={() => setViewingTrash((value) => !value)} label="Material trash" backLabel="All materials" />
                 </Col>
             </Row>
             <Row>
                 <Col>
                     <Card>
                         <Card.Body className="data_table">
-                            <MaterialDataTable />
+                            <MaterialDataTable viewingTrash={viewingTrash} />
                         </Card.Body>
                     </Card>
                 </Col>

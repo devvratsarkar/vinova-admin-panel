@@ -38,6 +38,8 @@ const RestoreLensColor = lazy(() => import("../../components/lens-color/RestoreL
 const DeleteLensColor = lazy(() => import("../../components/lens-color/DeleteLensColor"));
 const DeleteContactLensType = lazy(() => import("../../components/contact-lens-type/DeleteContactLensType"));
 const DeleteMaterial = lazy(() => import("../../components/material/DeleteMaterial"));
+const RestoreMaterial = lazy(() => import("../../components/material/RestoreMaterial"));
+const RestoreContactLensType = lazy(() => import("../../components/contact-lens-type/RestoreContactLensType"));
 const RestoreQuestion = lazy(() => import("../../components/questions/RestoreQuestion"));
 const DeleteQuestion = lazy(() => import("../../components/questions/DeleteQuestion"));
 const SelectState = lazy(() => import("../../components/shipping/shipping-zone/SelectStates"));
@@ -187,7 +189,11 @@ export default function Modal() {
                 return <DeleteContactLensType />;
 
             case "DeleteMaterial":
-                return <DeleteMaterial />;
+                return <DeleteMaterial />
+            case "RestoreMaterial":
+                return <RestoreMaterial />
+            case "RestoreContactLensType":
+                return <RestoreContactLensType />;
 
             //question
             case "RestoreQuestion":

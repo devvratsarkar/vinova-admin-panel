@@ -7,7 +7,7 @@ import { openModal } from "../redux/slices/allModalSlice";
 import toast from "react-hot-toast";
 import moment from "moment";
 import { useGetAllMaterialsQuery, useUpdateMaterialStatusMutation } from "../redux/features/materialAPIEndPoint";
-import { ListFilters, ListTable, STATUS_FILTERS, StatusSwitch, boundFilters, indexColumn, useListFilters } from "../components/common/ListFilters";
+import { ListFilters, ListTable, STATUS_FILTERS, StatusSwitch, TrashActions, boundFilters, indexColumn, useListFilters, withTrash } from "../components/common/ListFilters";
 import { allow } from "./permissions";
 import { catalogueSlice } from "../redux/services/catalogueSlice";
 import { exportProps, useExportAction } from "../utils/fileDownload";
@@ -58,10 +58,10 @@ function MaterialStatusSwitch({ row, updateStatus, onSuccess }) {
   return <StatusSwitch disabled={!allow("Material", "edit")}  checked={checked} onChange={handleStatusChange} />;
 }
 
-export const MaterialDataTable = () => {
+export const MaterialDataTable = ({ viewingTrash = false }) => {
   const dispatch = useDispatch();
   const list = useListFilters(FILTER_KEYS);
-  const { data, isLoading, isFetching, refetch } = useGetAllMaterialsQuery(list.query, { skip: list.skip });
+  const { data, isLoading, isFetching, refetch } = useGetAllMaterialsQuery(withTrash(list.query, viewingTrash), { skip: list.skip });
   const fileExport = useExportAction(catalogueSlice.endpoints.getAllMaterials, "Material", "Materials downloaded");
   const [updateStatus, { isLoading: loadingStatus }] = useUpdateMaterialStatusMutation();
   const { rows, total } = readMaterials(data);
@@ -87,6 +87,7 @@ export const MaterialDataTable = () => {
       filterable: false,
       render: (row) => (
         <div className="action_icon_wrapper d-flex justify-content-center">
+          <TrashActions viewingTrash={viewingTrash} onRestore={() => dispatch(openModal({ componentName: "RestoreMaterial", data: row }))}>
           <OverlayTrigger placement="top" overlay={<Tooltip>View</Tooltip>}>
             <Link to={`/catalogue/material/view/${getMaterialId(row)}`}><Button className="btn btn-icon btn-primary me-2"><i className="fe fe-eye"></i></Button></Link>
           </OverlayTrigger>
@@ -100,10 +101,11 @@ export const MaterialDataTable = () => {
             <Button type="button" className="btn btn-icon btn-danger" variant="" onClick={() => dispatch(openModal({ componentName: "DeleteMaterial", data: row }))}><i className="fe fe-trash text-white"></i></Button>
           </OverlayTrigger>
 )}
+          </TrashActions>
         </div>
       ),
     },
-  ], [list.currentPage, list.pageSize, dispatch, refetch, updateStatus]);
+  ], [list.currentPage, list.pageSize, dispatch, refetch, updateStatus, viewingTrash]);
 
   return (
     <>

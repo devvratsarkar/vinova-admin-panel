@@ -104,9 +104,6 @@ export const BrandDataTable = ({ viewingTrash = false }) => {
               <OverlayTrigger placement="top" overlay={<Tooltip>Restore</Tooltip>}>
                 <Button type="button" className="btn btn-icon btn-warning" variant="" onClick={() => dispatch(openModal({ componentName: "BrandRestore", data: row }))}><i className="fe fe-refresh-ccw text-white"></i></Button>
               </OverlayTrigger>
-              <OverlayTrigger placement="top" overlay={<Tooltip>Delete</Tooltip>}>
-                <Button type="button" className="btn btn-icon btn-danger" variant="" onClick={() => dispatch(openModal({ componentName: "DeleteBrand", data: row, softDelete: false }))}><i className="fe fe-trash text-white"></i></Button>
-              </OverlayTrigger>
             </>
           ) : (
             <>

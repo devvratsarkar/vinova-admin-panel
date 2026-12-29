@@ -6,6 +6,7 @@ import Loader from "../../layouts/layoutcomponents/loader";
 import { closeModal } from "../../redux/slices/allModalSlice";
 import { useGetAllDeletedOptometristStoreDataQuery, useGetAllOptometristStoreDataQuery, useRestoreDeleteOptometristStoreMutation } from "../../redux/features/optometristAPIEndPoint";
 
+import RestoreModal from "../common/RestoreModal";
 export default function RestoreOptometristStore() {
     const dispatch = useDispatch()
     const { isOpen, data, } = useSelector((state) => state.allCommonModal);
@@ -37,22 +38,7 @@ export default function RestoreOptometristStore() {
             {
                 restoreDataLoading && <Loader />
             }
-            <Modal show={isOpen}>
-                <Modal.Header className="modal_header bg-primary border-0 border-bottom-0">
-                    <Modal.Title as="h4" className="fw-semibold lh-1 my-auto text-center">
-                        Restore Confirmation
-                    </Modal.Title>
-                </Modal.Header>
-                <Modal.Body className="text-center">
-                    Are Your Sure to Restore this data?
-                </Modal.Body>
-                <Modal.Footer className="justify-content-center">
-                    <Button className="btn btn-outline-default cancel_button" variant="" onClick={() => dispatch(closeModal())} >
-                        Cancel
-                    </Button>
-                    <Button className="btn btn-primary" variant="primary" onClick={() => handleRestore()} >Restore</Button>
-                </Modal.Footer>
-            </Modal>
+            <RestoreModal show={isOpen} loading={restoreDataLoading} onCancel={() => dispatch(closeModal())} onConfirm={() => handleRestore()} />
         </>
     );
 }

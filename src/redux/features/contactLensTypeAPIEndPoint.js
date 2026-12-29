@@ -38,6 +38,13 @@ export const contactLensTypeAPIEndPoint = catalogueSlice.injectEndpoints({
             }),
             invalidatesTags: ["ContactLensTypes"],
         }),
+        restoreContactLensType: builder.mutation({
+            query: (id) => ({
+                url: `/restore-contact-lens-type/${id}`,
+                method: "PUT",
+            }),
+            invalidatesTags: ["ContactLensTypes"],
+        }),
         updateContactLensTypeStatus: builder.mutation({
             query: ({ id, formData }) => ({
                 url: `/contact-lens-type/${id}`,
@@ -55,5 +62,6 @@ export const {
     useAddContactLensTypeMutation,
     useUpdateContactLensTypeMutation,
     useDeleteContactLensTypeMutation,
+    useRestoreContactLensTypeMutation,
     useUpdateContactLensTypeStatusMutation,
 } = contactLensTypeAPIEndPoint;

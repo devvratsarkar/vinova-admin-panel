@@ -6,7 +6,7 @@ import Loader from "../layouts/layoutcomponents/loader";
 import { openModal } from "../redux/slices/allModalSlice";
 import toast from "react-hot-toast";
 import { useGetAllContactLensTypeQuery, useUpdateContactLensTypeStatusMutation } from "../redux/features/contactLensTypeAPIEndPoint";
-import { ListFilters, ListTable, STATUS_FILTERS, StatusSwitch, boundFilters, formatDate, indexColumn, useListFilters } from "../components/common/ListFilters";
+import { ListFilters, ListTable, STATUS_FILTERS, StatusSwitch, TrashActions, boundFilters, formatDate, indexColumn, useListFilters, withTrash } from "../components/common/ListFilters";
 import { allow } from "./permissions";
 import { catalogueSlice } from "../redux/services/catalogueSlice";
 import { exportProps, useExportAction } from "../utils/fileDownload";
@@ -48,10 +48,10 @@ function ContactLensTypeStatusSwitch({ row, updateStatus, onSuccess }) {
   return <StatusSwitch disabled={!allow("ContactLensType", "edit")}  checked={checked} onChange={handleStatusChange} />;
 }
 
-export const ContactLensTypeDataTable = () => {
+export const ContactLensTypeDataTable = ({ viewingTrash = false }) => {
   const dispatch = useDispatch();
   const list = useListFilters(FILTER_KEYS);
-  const { data, isLoading, isFetching, refetch } = useGetAllContactLensTypeQuery(list.query, { skip: list.skip });
+  const { data, isLoading, isFetching, refetch } = useGetAllContactLensTypeQuery(withTrash(list.query, viewingTrash), { skip: list.skip });
   const fileExport = useExportAction(catalogueSlice.endpoints.getAllContactLensType, "ContactLensType", "Contact lens types downloaded");
   const [updateStatus, { isLoading: loadingStatus }] = useUpdateContactLensTypeStatusMutation();
   const { rows, total } = readContactLensTypes(data);
@@ -78,6 +78,7 @@ export const ContactLensTypeDataTable = () => {
       filterable: false,
       render: (row) => (
         <div className="action_icon_wrapper d-flex justify-content-center">
+          <TrashActions viewingTrash={viewingTrash} onRestore={() => dispatch(openModal({ componentName: "RestoreContactLensType", data: row }))}>
           <OverlayTrigger placement="top" overlay={<Tooltip>View</Tooltip>}>
             <Link to={`/catalogue/contact-lens-type/view/${row?._id}`}><Button className="btn btn-icon btn-primary me-2"><i className="fe fe-eye"></i></Button></Link>
           </OverlayTrigger>
@@ -91,10 +92,11 @@ export const ContactLensTypeDataTable = () => {
             <Button type="button" className="btn btn-icon btn-danger" variant="" onClick={() => dispatch(openModal({ componentName: "DeleteContactLensType", data: row }))}><i className="fe fe-trash text-white"></i></Button>
           </OverlayTrigger>
 )}
+          </TrashActions>
         </div>
       ),
     },
-  ], [list.currentPage, list.pageSize, dispatch, refetch, updateStatus]);
+  ], [list.currentPage, list.pageSize, dispatch, refetch, updateStatus, viewingTrash]);
 
   return (
     <>

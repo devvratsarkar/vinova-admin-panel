@@ -1,0 +1,78 @@
+/* One look for every "restore from trash" confirmation of the panel (see RestoreModal.jsx) */
+.restore-modal .modal-content {
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(20, 24, 60, 0.28);
+  overflow: hidden;
+}
+.restore-modal__body {
+  padding: 2rem 2rem 1.25rem;
+  text-align: center;
+}
+.restore-modal__icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 1.1rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.7rem;
+  color: #d98a00;
+  background: #fff3d6;
+  box-shadow: 0 0 0 8px #fff9ea;
+}
+.restore-modal__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1c2145;
+}
+.restore-modal__text {
+  margin: 0 auto;
+  max-width: 320px;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  color: #6b7191;
+}
+.restore-modal__actions {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.5rem 2rem 1.75rem;
+}
+.restore-modal__actions .btn {
+  flex: 1;
+  height: 44px;
+  border-radius: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+.restore-modal__cancel {
+  background: #fff;
+  color: #4a4f72;
+  border: 1px solid #d9dcec;
+}
+.restore-modal__cancel:hover {
+  background: #f3f4fa;
+  color: #1c2145;
+}
+.restore-modal__confirm {
+  background: #2f3a96;
+  border: 1px solid #2f3a96;
+  color: #fff;
+}
+.restore-modal__confirm:hover:not(:disabled) {
+  background: #262f7c;
+  color: #fff;
+}
+.restore-modal__confirm:disabled {
+  opacity: 0.75;
+}
+@media (max-width: 480px) {
+  .restore-modal__actions {
+    flex-direction: column-reverse;
+  }
+}
