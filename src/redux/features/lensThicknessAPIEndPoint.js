@@ -29,7 +29,8 @@ export const LensThicknessAPIEndPoint = catalogueSlice.injectEndpoints({
             providesTags: ["LensThickness"],
         }),
         getSingleLensThickness: builder.query({
-            query: (id) => `/lens-size/${id}`
+            query: (id) => `/lens-size/${id}`,
+            providesTags: ["LensThickness"],
         }),
         getAllDeletedLensThickness: builder.query({
             query: (params = {}) => ({
