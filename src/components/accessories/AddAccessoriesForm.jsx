@@ -5,6 +5,7 @@ import PageHeader from "../../layouts/layoutcomponents/pageheader";
 import { useGetAllCategorySelectQuery } from "../../redux/features/CategoryAPIEndPoint";
 import { useGetBrandsSelectQuery } from "../../redux/features/BrandAPIEndpoint";
 import { useFormik } from "formik";
+import { submitWithErrors } from "../../utils/formErrors";
 import SelectWithDragDrop from "../common/SelectWithDragDrop";
 import SunEditor from "suneditor-react";
 import { FaTrash } from "react-icons/fa";
@@ -71,7 +72,7 @@ export default function AddAccessoriesForm({ lang }) {
         schema_markup: "",
     };
 
-    const { values, errors, touched, setFieldValue, handleChange, handleBlur, handleSubmit, setFieldTouched } = useFormik({
+    const { values, errors, touched, setFieldValue, handleChange, handleBlur, handleSubmit, validateForm, setFieldTouched } = useFormik({
         initialValues,
         validationSchema: accessoriesValidationSchema,
         onSubmit: async (values) => {
@@ -136,7 +137,7 @@ export default function AddAccessoriesForm({ lang }) {
                             <h3 className="card-title">Add New Accessories</h3>
                         </Card.Header>
                         <Card.Body className="add_new_product">
-                            <Form onSubmit={handleSubmit}>
+                            <Form onSubmit={submitWithErrors(handleSubmit, validateForm)}>
                                 <Row>
                                     {/* Name & Slug */}
                                     <Col md={6}>

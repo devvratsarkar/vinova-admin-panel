@@ -824,7 +824,8 @@ export const accessoriesValidationSchema = Yup.object().shape({
     .max(100, "Name must be at most 100 characters"),
   slug: Yup.string()
     .required("Slug is required")
-    .matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be lowercase and hyphen-separated"),
+    // letters of any language (Persian, Arabic...) and digits, joined by single hyphens
+    .matches(/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u, "Slug must be lowercase and hyphen-separated"),
   status: Yup.boolean().required("Status is required"),
   featured_image: Yup.mixed()
     .required("Featured image is required"),

@@ -13,7 +13,7 @@ const COUPON_TYPES = { fixed: "Fixed", percentage: "Percentage" };
 const formatExpiry = (value) => {
   const date = value ? new Date(value) : null;
   if (!date || Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
+  return date.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 };
 
 export default function ViewCoupon() {

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import "react-multiple-select-dropdown-lite/dist/index.css";
 import { Button, Form, Row, Col, Card } from "react-bootstrap";
 import { useFormik } from "formik";
@@ -21,7 +21,9 @@ import "./BlogForm.css";
 
 
 export default function EditPost() {
-    usePreventRefresh();
+    const savedRef = useRef(false); // set after a successful save: no "unsaved changes" warning any more
+    const isUnsaved = useCallback(() => !savedRef.current, []);
+    usePreventRefresh(isUnsaved);
     const { id } = useParams()
     const [editBlog, { isLoading }] = useEditBlogMutation()
     // const [previewLink] = useGetPreviewLinkMutation()
@@ -67,10 +69,11 @@ export default function EditPost() {
             });
             try {
                 const response = await editBlog({ blogId: id, blogData: formData });
-                if (response?.data?.http_status_code === 201) {
+                if ([200, 201].includes(response?.data?.http_status_code)) {
                     // toast.success(response.data.message)
                     refetch()
                     refetchSingle()
+                    savedRef.current = true;
                     navigate(`/all-posts`)
                 }
             } catch (error) {

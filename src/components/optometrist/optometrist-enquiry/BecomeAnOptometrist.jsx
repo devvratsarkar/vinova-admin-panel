@@ -7,6 +7,7 @@ import Loader from '../../../layouts/layoutcomponents/loader';
 import { optometristValidationSchema } from '../../../commondata/formvalidations';
 import { useAddOptometristPageMutation, useGetOptometristPageQuery } from '../../../redux/features/cmsEndPoints';
 import toast from 'react-hot-toast';
+import { submitWithErrors } from '../../../utils/formErrors';
 
 export default function BecomeAnOptometrist() {
     const [addOptometristPage, { isLoading: adding }] = useAddOptometristPageMutation();
@@ -40,7 +41,7 @@ export default function BecomeAnOptometrist() {
         schema_markup: '',
     };
 
-    const { values, touched, errors, handleSubmit, handleChange, handleBlur, setFieldValue, setFieldTouched, setValues } = useFormik({
+    const { values, touched, errors, handleSubmit, validateForm, handleChange, handleBlur, setFieldValue, setFieldTouched, setValues } = useFormik({
         initialValues,
         validationSchema: optometristValidationSchema,
         onSubmit: async (values) => {
@@ -143,7 +144,7 @@ export default function BecomeAnOptometrist() {
                             <h3 className="card-title">Become an Optometrist Page Content</h3>
                         </Card.Header>
                         <Card.Body>
-                            <Form onSubmit={handleSubmit}>
+                            <Form onSubmit={submitWithErrors(handleSubmit, validateForm)}>
                                 {/* Section 1: Hero Section */}
                                 <h4 className="mb-3">Section 1: Hero</h4>
                                 <Row className="mb-4">

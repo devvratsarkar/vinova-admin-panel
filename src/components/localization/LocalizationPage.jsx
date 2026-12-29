@@ -28,7 +28,8 @@ const emptyRow = () => ({ english: "", value: "" });
 export default function LocalizationPage({ langKey }) {
   const lang = LANGS.find((l) => l.key === langKey);
   const { role } = usePermissions();
-  const withLang = (l) => (role === "SuperAdmin" ? l : undefined);
+  // every role reads the list of its language (without ?lang= the server returns the whole document and the list stays empty)
+  const withLang = (l) => l;
 
   const q = {
     persian: useGetAllTranslationDataQuery(withLang("persian")),

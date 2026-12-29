@@ -29,6 +29,7 @@ const getPolicyTypeLabel = (type) => {
         "refund-return": "Refund & Return Policy",
         "cancelation-policy": "Cancellation Policy",
         "vendor-policy": "Vendor Policy",
+        "affiliate-terms-and-condition": "Affiliate Terms And Condition",
     };
     return labels[type] || type || "N/A";
 };

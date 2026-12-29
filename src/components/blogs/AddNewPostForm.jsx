@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import "react-multiple-select-dropdown-lite/dist/index.css";
 import { Button, Form, Row, Col } from "react-bootstrap";
 import { useFormik } from "formik";
@@ -21,7 +21,9 @@ import usePreventRefresh from "../../hooks/preventRefresh";
 
 
 export default function AddNewPostForm() {
-    usePreventRefresh();
+    const savedRef = useRef(false); // set after a successful save: no "unsaved changes" warning any more
+    const isUnsaved = useCallback(() => !savedRef.current, []);
+    usePreventRefresh(isUnsaved);
     const dispatch = useDispatch();
     const [addNewBlog, { isLoading }] = useAddNewBlogMutation()
     // const [previewLink] = useGetPreviewLinkMutation()
@@ -68,6 +70,7 @@ export default function AddNewPostForm() {
                 if (response?.data?.http_status_code === 200 || response?.data?.http_status_code === 201) {
                     toast.success(response?.data?.message || "Blog created successfully");
                     refetch();
+                    savedRef.current = true;
                     navigate(`/all-posts`);
                 } else {
                     toast.error(response?.data?.message || "Failed to create blog");

@@ -98,7 +98,7 @@ export default function EditLensForm({ lang }) {
         lang: lang,
     }
 
-    const { errors, touched, values, handleSubmit, handleChange, handleBlur, setFieldValue, setFieldTouched } = useFormik({
+    const { errors, touched, values, handleSubmit, validateForm, handleChange, handleBlur, setFieldValue, setFieldTouched } = useFormik({
         initialValues,
         validationSchema: lensValidationSchema,
         onSubmit: async (values) => {
@@ -184,7 +184,7 @@ export default function EditLensForm({ lang }) {
                 <Col>
                     <Card>
                         <Card.Body>
-                            <Form onSubmit={handleSubmit}>
+                            <Form onSubmit={submitWithErrors(handleSubmit, validateForm)}>
                                 <Row>
                                     <Col md={6}>
                                         <Form.Group className="mb-3">

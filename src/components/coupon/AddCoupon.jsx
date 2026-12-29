@@ -1,3 +1,4 @@
+import { fromLocalInput } from "../../utils/couponDate";
 import React, { useState } from "react";
 import { Card, Row, Col, Form, Button } from "react-bootstrap";
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
@@ -43,7 +44,7 @@ export default function AddCoupon() {
     validationSchema: couponValidationSchema,
     onSubmit: async (values) => {
       try {
-        const response = await addNewCoupon(values);
+        const response = await addNewCoupon({ ...values, expiry_date: fromLocalInput(values.expiry_date) });
         if (response?.data?.http_status_code === 201) {
           refetch()
           toast.success(response.data.message)

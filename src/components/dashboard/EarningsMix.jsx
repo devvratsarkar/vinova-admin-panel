@@ -27,6 +27,13 @@ export default function EarningsMix({ data }) {
       color: '#8b95e8',
       to: `${base}optometrist/memberships-plans`,
     },
+    {
+      label: 'Booking fees',
+      amount: data.optometristAppointmentFees,
+      note: 'Fees paid for optometrist appointments',
+      color: '#d97706',
+      to: `${base}optometrist/enquiry`,
+    },
   ]
 
   return (
@@ -35,7 +42,7 @@ export default function EarningsMix({ data }) {
         <div className="sa-section-head">
           <div>
             <h2>Where earnings come from</h2>
-            <p>These three add up to {compact(data.earnings)} {cur}.</p>
+            <p>These four add up to {compact(data.earnings)} {cur}.</p>
           </div>
         </div>
         <div className="sa-mix-bar" aria-hidden>

@@ -16,6 +16,7 @@ const POLICY_TYPES = {
     "cancelation-policy": "Cancelation Policy",
     "refund-return": "Refund Return Policy",
     "vendor-policy": "Vendor Policy",
+    "affiliate-terms-and-condition": "Affiliate Terms And Condition",
 }
 
 export default function ViewPolicy() {

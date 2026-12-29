@@ -126,6 +126,7 @@ export default function AddPolicy() {
                                                 <option value="cancelation-policy">Cancelation Policy</option>
                                                 <option value="refund-return">Refund Return Policy</option>
                                                 <option value="vendor-policy">Vendor Policy</option>
+                                                <option value="affiliate-terms-and-condition">Affiliate Terms And Condition</option>
                                             </Form.Select>
                                             {showFieldError(errors?.type, submitCount) && (
                                                 <p className='text-danger'>{errors.type}</p>

@@ -67,7 +67,7 @@ export default function EditBlogCategory() {
 
             try {
                 const response = await editBlogCategory({ cateId: id, cateData: formData });
-                if (response?.data?.http_status_code === 201) {
+                if ([200, 201].includes(response?.data?.http_status_code)) {
                     refetch()
                     refetchSingle()
                     navigate(`/all-blog-categories`)

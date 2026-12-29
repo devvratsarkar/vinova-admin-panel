@@ -1,3 +1,4 @@
+import { toLocalInput, fromLocalInput } from "../../utils/couponDate";
 import React, { useEffect, useState } from "react";
 import { Card, Row, Col, Form, Button } from "react-bootstrap";
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
@@ -46,7 +47,7 @@ export default function EditCoupon() {
     onSubmit: async (values) => {
 
       try {
-        const response = await addNewCoupon({ id: id, formData: values });
+        const response = await addNewCoupon({ id: id, formData: { ...values, expiry_date: fromLocalInput(values.expiry_date) } });
         if (response?.data?.http_status_code === 200) {
           toast.success(response.data.message)
           refetch()
@@ -86,7 +87,7 @@ export default function EditCoupon() {
       setFieldValue("category", singleData?.category || [])
       setFieldValue("no_coupon", singleData?.no_coupon)
 
-      const formattedExpiry = new Date(singleData.expiry_date).toISOString().slice(0, 16);
+      const formattedExpiry = toLocalInput(singleData.expiry_date);
       setFieldValue("expiry_date", formattedExpiry);
 
       setFieldValue("minimum_cart_value", singleData?.minimum_cart_value)
@@ -114,7 +115,7 @@ export default function EditCoupon() {
         <Col md={12} lg={12}>
           <Card>
             <Card.Header>
-              <h3 className="card-title">Add New Coupon</h3>
+              <h3 className="card-title">Edit Coupon</h3>
             </Card.Header>
             <Card.Body className="add_new_product">
               <Form
@@ -239,7 +240,7 @@ export default function EditCoupon() {
                         onChange={handleChange}
                         onBlur={handleBlur}
                         value={values.expiry_date}
-                        min={new Date().toISOString().split('T')[0]}
+                        min={toLocalInput(new Date()).split("T")[0]}
                       />
                     </div>
                     {errors.expiry_date && touched.expiry_date ? (
