@@ -16,7 +16,13 @@ export default function RestoreInventoryWithVariant() {
     const dispatch = useDispatch();
     const handleRestore = async () => {
         try {
-            const response = await RestoreInventoryWithVariant(data?.product_id);
+            // the trash list gives the product as data.product (and _id); the older trash API gave data.product_id
+            const productId = data?.product?._id || data?.product_id || data?._id;
+            if (!productId) {
+                toast.error("Product id not found");
+                return;
+            }
+            const response = await RestoreInventoryWithVariant(productId);
             if (response?.data?.http_status_code === 200) {
                 toast.success(response.data.message)
                 refetch()
