@@ -16,7 +16,11 @@ export default function useLangTabs(totalLanguages = []) {
 
   const params = new URLSearchParams(location.search);
   const urlLang = isSuperAdmin ? params.get("lang") : null;
-  const defaultLang = urlLang || totalLanguages[0]?.code || "en";
+  // A page opened without ?lang= (a link from a list, the browser address) keeps the language that was picked last. The
+  // API calls already use it (appendLangToUrl); starting from "en" here made the form say "en" while it showed "ar" data,
+  // and then rewrote the saved language to "en".
+  const storedLang = isSuperAdmin && typeof localStorage !== "undefined" ? localStorage.getItem("lang") : null;
+  const defaultLang = urlLang || storedLang || totalLanguages[0]?.code || "en";
 
   const [activeTab, setActiveTab] = useState(defaultLang);
   const activeTabRef = useRef(activeTab);

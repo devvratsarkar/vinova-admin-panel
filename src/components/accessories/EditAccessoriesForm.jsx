@@ -10,6 +10,7 @@ import SunEditor from "suneditor-react";
 import { FaTrash } from "react-icons/fa";
 import { ImagePreviewWithEye } from "../common/ImageFileInput";
 import slugify from "slugify";
+import { makeSlug } from "../../utils/makeSlug";
 import SeoForm from "../seo-page/SeoForm";
 import { accessoriesValidationSchema } from "../../commondata/formvalidations";
 import { options_for_sunEditor } from "../../commondata/formEditorOptions";
@@ -102,7 +103,7 @@ export default function EditAccessoriesForm({ lang }) {
 
     const handleNameChange = (e) => {
         handleChange(e);
-        setFieldValue("slug", slugify(e.target.value));
+        setFieldValue("slug", makeSlug(e.target.value, lang, { lower: true }));
     };
 
     const handleFeaturedImage = (e) => {

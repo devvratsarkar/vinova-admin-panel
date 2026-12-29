@@ -3,6 +3,7 @@ import { Col, Form, Row, Card, Button } from "react-bootstrap";
 import SelectWithDragDrop from "../common/SelectWithDragDrop";
 import { useFormik } from "formik";
 import slugify from "slugify";
+import { makeSlug } from "../../utils/makeSlug";
 import { contactLensTypeValidationSchema } from "../../commondata/formvalidations";
 import {
     useAddContactLensTypeMutation,
@@ -73,7 +74,7 @@ export default function AddContactLensTypeForm() {
     const handleNameChange = (e) => {
         const name = e.target.value;
         handleChange(e);
-        setFieldValue("slug", slugify(name, { lower: true, strict: true }));
+        setFieldValue("slug", makeSlug(name, undefined, { lower: true, strict: true }));
     };
 
     return (

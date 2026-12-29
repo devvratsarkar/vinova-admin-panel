@@ -4,6 +4,7 @@ import { useFormik } from "formik";
 import { Link, useNavigate } from "react-router-dom";
 import SunEditor from "suneditor-react";
 import slugify from "slugify";
+import { makeSlug } from "../../../utils/makeSlug";
 import { AddBlogsCategoryValidation } from "../../../commondata/formvalidations";
 import Loader from "../../../layouts/layoutcomponents/loader";
 import toast from "react-hot-toast";
@@ -88,7 +89,7 @@ export default function AddNewBlogCategory() {
 
 
     const generateSlug = (values) => {
-        const slug = slugify(values, { lower: true });
+        const slug = makeSlug(values, undefined, { lower: true });
         setFieldValue("slug", slug);
     };
     const handleCategorySlug = (event) => {

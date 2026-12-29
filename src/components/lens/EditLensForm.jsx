@@ -5,7 +5,7 @@ import { useGetAllSelectFiltersQuery } from '../../redux/features/FiltersAPIEndP
 import { useGetAllCategorySelectQuery } from '../../redux/features/CategoryAPIEndPoint'
 import { useGetBrandsSelectQuery } from '../../redux/features/BrandAPIEndpoint'
 import { useGetAllSelectFramesQuery } from '../../redux/features/framesAPIEndPoint'
-import slugify from 'slugify'
+import { makeSlug } from '../../utils/makeSlug'
 import SunEditor from 'suneditor-react'
 import SelectWithDragDrop from '../common/SelectWithDragDrop'
 import { useFormik } from 'formik'
@@ -140,7 +140,7 @@ export default function EditLensForm({ lang }) {
     const handleNameChange = (e) => {
         const name = e.target.value
         handleChange(e)
-        setFieldValue('slug', slugify(name, { lower: true, strict: true }))
+        setFieldValue('slug', makeSlug(name, lang, { lower: true, strict: true }))
     }
 
     const handleImageChange = (e) => {

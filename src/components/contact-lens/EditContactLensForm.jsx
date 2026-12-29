@@ -9,6 +9,7 @@ import SelectWithDragDrop from "../common/SelectWithDragDrop";
 import SunEditor from "suneditor-react";
 import { FaEye, FaTrash } from "react-icons/fa";
 import slugify from "slugify";
+import { makeSlug } from "../../utils/makeSlug";
 import SeoForm from "../seo-page/SeoForm";
 import { ContactLensValidationSchema } from "../../commondata/formvalidations";
 import { useDispatch } from "react-redux";
@@ -205,7 +206,7 @@ export default function EditContactLensForm({ lang }) {
 
     const handleNameChange = (e) => {
         handleChange(e);
-        const slugValue = slugify(e.target.value);
+        const slugValue = makeSlug(e.target.value, lang, { lower: true });
         setFieldValue("slug", slugValue);
     };
 

@@ -2,7 +2,7 @@ import React from 'react'
 import { Card, Col, Form, Row, Button } from 'react-bootstrap'
 import PageHeader from '../../layouts/layoutcomponents/pageheader'
 import { useGetAllFiltersQuery } from '../../redux/features/FiltersAPIEndPoint'
-import slugify from 'slugify'
+import { makeSlug } from '../../utils/makeSlug'
 import SunEditor from 'suneditor-react'
 import SelectWithDragDrop from '../common/SelectWithDragDrop'
 import { useFormik } from 'formik'
@@ -99,7 +99,7 @@ export default function AddLensThicknessForm({ lang }) {
     const handleNameChange = (e) => {
         const name = e.target.value
         handleChange(e)
-        setFieldValue('slug', slugify(name, { lower: true, strict: true }))
+        setFieldValue('slug', makeSlug(name, lang, { lower: true, strict: true }))
     }
 
     const handleLensChange = (options) => {

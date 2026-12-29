@@ -6,6 +6,7 @@ import { AddBlogsValidation } from "../../commondata/formvalidations";
 import SunEditor from "suneditor-react";
 import { options_for_sunEditor } from "../../commondata/suneditorOptions";
 import slugify from "slugify";
+import { makeSlug } from "../../utils/makeSlug";
 import "rsuite/TagInput/styles/index.css";
 import SeoForm from "../seo-page/SeoForm"
 import toast from "react-hot-toast";
@@ -92,7 +93,7 @@ export default function EditPost() {
         }
     };
     const generateSlug = (values) => {
-        const slug = slugify(values, { lower: true });
+        const slug = makeSlug(values, undefined, { lower: true });
         setFieldValue("slug", slug);
     };
 
