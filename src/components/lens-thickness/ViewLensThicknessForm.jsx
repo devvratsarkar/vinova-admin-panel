@@ -1,6 +1,7 @@
 import React from "react";
 import { useParams } from "react-router-dom";
 import DetailView from "../common/DetailView";
+import { readList } from "../common/ListFilters";
 import Loader from "../../layouts/layoutcomponents/loader";
 import { usePermissions } from "../../commondata/usePermissions";
 import { useGetAllFiltersQuery } from "../../redux/features/FiltersAPIEndPoint";
@@ -38,7 +39,7 @@ export default function ViewLensThicknessForm() {
         };
     });
 
-    const filterList = Array.isArray(filtersResponse?.data) ? filtersResponse.data : [];
+    const filterList = readList(filtersResponse).rows;
     const coating = filterList
         .filter((item) => item?.status == true && !item?.deletedAt)
         .filter((item) => (lensData.lensFilters || []).map(getId).map(String).includes(String(item._id)))

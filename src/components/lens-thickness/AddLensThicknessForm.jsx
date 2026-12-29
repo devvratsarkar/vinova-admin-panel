@@ -5,6 +5,7 @@ import { useGetAllFiltersQuery } from '../../redux/features/FiltersAPIEndPoint'
 import { makeSlug } from '../../utils/makeSlug'
 import SunEditor from 'suneditor-react'
 import SelectWithDragDrop from '../common/SelectWithDragDrop'
+import { readList } from "../common/ListFilters"
 import { useFormik } from 'formik'
 import { useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
@@ -20,6 +21,12 @@ const getId = (value) => {
     if (typeof value === 'string') return value
     if (typeof value === 'object' && value._id) return value._id
     return String(value)
+}
+
+// Coatings with no linked lens quality category apply to all of them
+const isCoatingAllowed = (coating, lensIds) => {
+    const linkedIds = (coating?.lens || []).map(getId).filter(Boolean)
+    return lensIds.length > 0 && (!linkedIds.length || linkedIds.some((lensId) => lensIds.includes(lensId)))
 }
 
 export default function AddLensThicknessForm({ lang }) {
@@ -38,14 +45,14 @@ export default function AddLensThicknessForm({ lang }) {
 
     const { refetch } = useGetAllLensThicknessQuery()
     const { data: lensResponse } = useGetAllLensQuery()
-    const lensOptions = (Array.isArray(lensResponse?.data) ? lensResponse.data : [])
+    const lensOptions = readList(lensResponse).rows
         .filter((item) => item?.status == true && !item?.deletedAt)
         .map((item) => ({
             label: item.name,
             value: item._id,
         }))
     const { data: filtersResponse } = useGetAllFiltersQuery()
-    const filterList = Array.isArray(filtersResponse?.data) ? filtersResponse.data : []
+    const filterList = readList(filtersResponse).rows
 
     const [addLens, { isLoading: loadingDataAdd }] = useAddLensThicknessMutation()
 
@@ -89,7 +96,7 @@ export default function AddLensThicknessForm({ lang }) {
 
     const coatingsForLens = (lensIds) => filterList
         .filter((item) => item?.status == true && !item?.deletedAt)
-        .filter((item) => (item?.lens || []).map(getId).some((lensId) => lensIds.includes(lensId)))
+        .filter((item) => isCoatingAllowed(item, lensIds))
 
     const lensFilterOptions = coatingsForLens(values.lens).map((item) => ({
         label: item.name,

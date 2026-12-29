@@ -5,6 +5,7 @@ import { useGetSingleFilterQuery, useUpdateFiltersMutation, useGetAllFiltersQuer
 import { makeSlug } from '../../utils/makeSlug'
 import SunEditor from 'suneditor-react'
 import SelectWithDragDrop from '../common/SelectWithDragDrop'
+import { readList } from "../common/ListFilters"
 import { useFormik } from 'formik'
 import { useDispatch } from 'react-redux'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -44,7 +45,7 @@ export default function EditFilterForm({ lang }) {
     })) : []
 
     const { data: allLensData } = useGetAllLensQuery()
-    const lensList = Array.isArray(allLensData?.data) ? allLensData.data : []
+    const lensList = readList(allLensData).rows
     const lensOptions = lensList
         .filter((item) => item?.status == true && !item?.deletedAt)
         .map((item) => ({

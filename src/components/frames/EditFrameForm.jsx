@@ -8,6 +8,7 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 // import slugify from "react-slugify";
 import SelectWithDragDrop from "../common/SelectWithDragDrop";
+import { readList } from "../common/ListFilters";
 import GlbPreview from "../common/GlbPreview";
 import SunEditor from "suneditor-react";
 import { FaEye, FaTrash } from "react-icons/fa";
@@ -35,13 +36,14 @@ export default function EditFrameForm({ lang }) {
   const { data: contactLensTypeData } = useGetAllLensQuery()
   const { data: allFilters } = useGetAllFiltersQuery()
   const { data: materialData } = useGetAllMaterialsQuery()
-  const filterData = allFilters?.data || []
+  const filterData = readList(allFilters).rows
   const lensTypeOptions = Array.isArray(filterData) && filterData.length > 0
     ? filterData.map((item) => ({ label: item?.name, value: item?._id }))
     : []
 
-  const tagOptions = Array.isArray(contactLensTypeData?.data) && contactLensTypeData?.data?.length > 0
-    ? contactLensTypeData?.data?.map((item) => ({
+  const tagList = readList(contactLensTypeData).rows
+  const tagOptions = tagList.length > 0
+    ? tagList.map((item) => ({
       label: item?.name,
       value: item?.slug || item?._id,
     }))
