@@ -1,7 +1,8 @@
 import { Col, Row } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import MuiDataTable from '../common/MuiDataTable'
-import { avatarStyle, base, compact, initials } from './format'
+import { avatarStyle, base, compact, currencyLabel, initials } from './format'
+import { usePermissions } from '../../commondata/usePermissions'
 
 function PersonCell({ name, detail }) {
   return (
@@ -19,7 +20,7 @@ function RankCell({ index }) {
   return <span className={`sa-rank${index < 3 ? ' top' : ''}`}>{index + 1}</span>
 }
 
-const productColumns = [
+const productColumns = (cur) => [
   {
     id: 'product',
     label: 'Product',
@@ -49,7 +50,7 @@ const productColumns = [
     numeric: true,
     nowrap: true,
     minWidth: 140,
-    render: (product) => `${compact(product.revenue)} Rials`,
+    render: (product) => `${compact(product.revenue)} ${cur}`,
   },
   {
     id: 'share',
@@ -92,7 +93,7 @@ const optometristColumns = [
   },
 ]
 
-const affiliateColumns = [
+const affiliateColumns = (cur) => [
   {
     id: 'rank',
     label: '#',
@@ -118,18 +119,21 @@ const affiliateColumns = [
     label: 'Discount given',
     numeric: true,
     nowrap: true,
-    render: (person) => `${compact(person.discount)} Rials`,
+    render: (person) => `${compact(person.discount)} ${cur}`,
   },
   {
     id: 'commission',
     label: 'Commission',
     numeric: true,
     nowrap: true,
-    render: (person) => `${compact(person.commission)} Rials`,
+    render: (person) => `${compact(person.commission)} ${cur}`,
   },
 ]
 
 export default function Rankings({ data }) {
+  const { country } = usePermissions()
+  const cur = currencyLabel(country)
+
   return (
     <>
       <Row className="g-3">
@@ -145,7 +149,7 @@ export default function Rankings({ data }) {
             </div>
             <MuiDataTable
               compact
-              columns={productColumns}
+              columns={productColumns(cur)}
               data={data.products}
               getRowKey={(product) => product.name}
             />
@@ -183,7 +187,7 @@ export default function Rankings({ data }) {
               </div>
             </div>
             <MuiDataTable
-              columns={affiliateColumns}
+              columns={affiliateColumns(cur)}
               data={data.affiliateBoard}
               getRowKey={(person) => person.name}
             />

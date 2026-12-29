@@ -1,8 +1,8 @@
 export const base = import.meta.env.BASE_URL || '/'
 
-const COUNTRY_CURRENCY = { AE: 'AED', IR: 'Rials', GB: 'GBP' }
+const COUNTRY_CURRENCY = { AE: 'AED', IR: 'Toman', GB: 'GBP' }
 export function currencyLabel(country) {
-  return COUNTRY_CURRENCY[country] || 'Rials'
+  return COUNTRY_CURRENCY[country] || 'Toman'
 }
 
 export function compact(amount) {
@@ -20,7 +20,7 @@ export function axisMoney(value) {
 }
 
 export function toman(amount) {
-  return `${Number(amount || 0).toLocaleString('en-US')} Rials`
+  return `${Number(amount || 0).toLocaleString('en-US')} Toman`
 }
 
 export function share(part, total) {
@@ -33,7 +33,7 @@ export function statusCount(status, label) {
 }
 
 export function orderAmount(order) {
-  if (order.currency) return `${order.currency} ${Number(order.amount).toLocaleString('en-US')}`
+  if (order.currency && order.currency !== 'IRR') return `${order.currency} ${Number(order.amount).toLocaleString('en-US')}`
   return toman(order.amount)
 }
 

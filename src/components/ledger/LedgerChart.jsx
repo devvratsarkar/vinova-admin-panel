@@ -1,7 +1,10 @@
 import Chart from 'react-apexcharts'
-import { axisMoney, compact } from '../dashboard/format'
+import { axisMoney, compact, currencyLabel } from '../dashboard/format'
+import { usePermissions } from '../../commondata/usePermissions'
 
 export default function LedgerChart({ data, period }) {
+  const { country } = usePermissions()
+  const cur = currencyLabel(country)
   const options = {
     chart: { toolbar: { show: false }, fontFamily: 'inherit', zoom: { enabled: false } },
     colors: ['#24306e', '#c2410c'],
@@ -18,7 +21,7 @@ export default function LedgerChart({ data, period }) {
     },
     yaxis: { labels: { style: { colors: '#94a3b8', fontSize: '11px' }, formatter: axisMoney } },
     legend: { show: false },
-    tooltip: { y: { formatter: (value) => `${Number(value).toLocaleString('en-US')} Rials` } },
+    tooltip: { y: { formatter: (value) => `${Number(value).toLocaleString('en-US')} ${cur}` } },
   }
 
   return (
@@ -45,12 +48,12 @@ export default function LedgerChart({ data, period }) {
         <div className="sa-legend-row">
           <i className="sa-swatch processing" />
           <span>Earnings</span>
-          <b>{compact(data.earnings)} Rials</b>
+          <b>{compact(data.earnings)} {cur}</b>
         </div>
         <div className="sa-legend-row">
           <i className="sa-swatch pending" />
           <span>Expenses</span>
-          <b>{compact(data.totalExpenses)} Rials</b>
+          <b>{compact(data.totalExpenses)} {cur}</b>
         </div>
       </div>
     </section>
