@@ -12,7 +12,7 @@ export default function ContactUsPageForm({ lang }) {
 
 
     const [addOptometristPage, { isLoading: adding }] = useAddContactUsPageMutation();
-    const { data: res, isLoading, isSuccess, refetch } = useGetContactUsPageQuery();
+    const { currentData: res, isLoading, isSuccess, refetch } = useGetContactUsPageQuery();
     const data = res?.data;
 
     const initialValues = {
@@ -36,7 +36,7 @@ export default function ContactUsPageForm({ lang }) {
         validationSchema: contactValidationSchema,
         onSubmit: async (values) => {
             try {
-                const response = await addOptometristPage(values);
+                const response = await addOptometristPage({ ...values, lang: lang || 'en' });
                 if (response?.error) {
                     toast.error(response.error?.data?.message || 'Failed to save');
                     return;
@@ -53,26 +53,27 @@ export default function ContactUsPageForm({ lang }) {
         },
     });
 
-    // ✅ Prefill form when API data is fetched
     useEffect(() => {
-        if (data) {
-            setValues({
-                label: data.label || '',
-                main_heading: data.main_heading || '',
-                title: data.title || '',
-                contact_text: data.contact_text || '',
-                email: data.email || '',
-                phone: data.phone || '',
-                assistance_hours: data.assistance_hours || '',
-                meta_title: data.meta_title || '',
-                lang: lang,
-                meta_description: data.meta_description || '',
-                meta_keywords: data.meta_keywords || '',
-                og_tag: data.og_tags || data.og_tag || '',
-                schema_markup: data.schema_markup || '',
-            });
+        if (!data || Object.keys(data).length === 0) {
+            setValues({ ...initialValues, lang: lang || 'en' });
+            return;
         }
-    }, [data, isSuccess]);
+        setValues({
+            label: data.label || '',
+            main_heading: data.main_heading || '',
+            title: data.title || '',
+            contact_text: data.contact_text || '',
+            email: data.email || '',
+            phone: data.phone || '',
+            assistance_hours: data.assistance_hours || '',
+            meta_title: data.meta_title || '',
+            lang: lang || 'en',
+            meta_description: data.meta_description || '',
+            meta_keywords: data.meta_keywords || '',
+            og_tag: data.og_tags || data.og_tag || '',
+            schema_markup: data.schema_markup || '',
+        });
+    }, [data, isSuccess, lang]);
 
     return (
         <>

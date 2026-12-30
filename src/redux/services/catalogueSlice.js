@@ -1,7 +1,7 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi, fetchBaseQuery, defaultSerializeQueryArgs } from '@reduxjs/toolkit/query/react';
 import { API_BASE_URL } from '../../utils/config';
 import toast from 'react-hot-toast';
-import { withLangForGetIfSuperAdmin } from '../utils/appendLangToUrl';
+import { withLangForGetIfSuperAdmin, getSelectedLang } from '../utils/appendLangToUrl';
 
 
 const selectToken = state => state.auth.token;
@@ -47,7 +47,13 @@ const baseQueryWithAuth = async (args, api, extraOptions) => {
 export const catalogueSlice = createApi({
     reducerPath: 'catalogueSlice',
     baseQuery: baseQueryWithAuth,
-    tagTypes: ['MediaList', 'StaffList', 'RolesList', 'Orders', 'HtoOrders', 'MembershipPlans', 'Optometrists', 'OptometristWithdrawals', 'AffiliateWithdrawals', 'AffiliateCoupons', 'Wishlist', 'CustomFieldValues', 'Frames', 'DeletedFrames', 'Categories', 'DeletedCategories', 'Brands', 'DeletedBrands', 'Lenses', 'DeletedLenses', 'Filters', 'DeletedFilters', 'LensColors', 'DeletedLensColors', 'LensThickness', 'DeletedLensThickness', 'CustomFields', 'DeletedCustomFields', 'Coupons', 'DeletedCoupons', 'Questions', 'DeletedQuestions', 'Materials', 'Faqs', 'Disputes', 'DisputeThread', 'ContactLensTypes', 'Inventory', 'DeletedInventory', 'InventoryWithoutVariant', 'DeletedInventoryWithoutVariant', 'ContactLenses', 'DeletedContactLenses', 'Accessories', 'DeletedAccessories'],
+    // The language (and country) of the panel is added to every GET request, so it is part of the cache key too:
+    // switching the language tab must load that language's data, not show the cached copy of the previous one.
+    serializeQueryArgs: (options) => {
+        const country = typeof localStorage !== 'undefined' ? localStorage.getItem('country') : '';
+        return `${defaultSerializeQueryArgs(options)}|lang=${getSelectedLang() || ''}|country=${country || ''}`;
+    },
+    tagTypes: ['MediaList', 'StaffList', 'RolesList', 'Orders', 'HtoOrders', 'MembershipPlans', 'Optometrists', 'OptometristWithdrawals', 'AffiliateWithdrawals', 'AffiliateCoupons', 'CareerPage', 'Wishlist', 'CustomFieldValues', 'Frames', 'DeletedFrames', 'Categories', 'DeletedCategories', 'Brands', 'DeletedBrands', 'Lenses', 'DeletedLenses', 'Filters', 'DeletedFilters', 'LensColors', 'DeletedLensColors', 'LensThickness', 'DeletedLensThickness', 'CustomFields', 'DeletedCustomFields', 'Coupons', 'DeletedCoupons', 'Questions', 'DeletedQuestions', 'Materials', 'Faqs', 'Disputes', 'DisputeThread', 'ContactLensTypes', 'Inventory', 'DeletedInventory', 'InventoryWithoutVariant', 'DeletedInventoryWithoutVariant', 'ContactLenses', 'DeletedContactLenses', 'Accessories', 'DeletedAccessories'],
     endpoints: builder => ({}),
 });
 

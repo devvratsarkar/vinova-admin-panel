@@ -14,7 +14,7 @@ import toast from 'react-hot-toast';
 export default function AffiliatePageForm({ lang }) {
 
     const [addAffiliatePage, { isLoading: adding }] = useAddAffiliatePageMutation();
-    const { data: res, isLoading, isSuccess, refetch } = useGetAffiliatePageQuery();
+    const { currentData: res, isLoading, isFetching, refetch } = useGetAffiliatePageQuery();
     const data = res?.data;
 
     const initialValues = {
@@ -128,47 +128,50 @@ export default function AffiliatePageForm({ lang }) {
 
     // ✅ Prefill form when API data is fetched
     useEffect(() => {
-        if (isSuccess && data) {
-            setValues({
-                banner: data?.sec1?.banner,
-                first_image: data?.sec3?.first?.image,
-                second_image: data?.sec3?.second?.image,
-                third_image: data?.sec3?.third?.image,
-                sec1: {
-                    title: data?.sec1?.title || '',
-                    sub_title: data?.sec1?.sub_title || '',
-                    btn_name: data?.sec1?.btn_name || '',
-                    btn_link: data?.sec1?.btn_link || '',
-                },
-                sec2: {
-                    title1: data?.sec2?.title1 || '',
-                    desc1: data?.sec2?.desc1 || '',
-                    title2: data?.sec2?.title2 || '',
-                    desc2: data?.sec2?.desc2 || '',
-                    why_join: data?.sec2?.why_join || '',
-                },
-                sec3: {
-                    title: data?.sec3?.title || '',
-                    desc: data?.sec3?.desc || '',
-                    first: { name: data?.sec3?.first?.name || '' },
-                    second: { name: data?.sec3?.second?.name || '' },
-                    third: { name: data?.sec3?.third?.name || '' },
-                    btn_name: data?.sec3?.btn_name || '',
-                    btn_link: data?.sec3?.btn_link || '',
-                },
-                sec4: {
-                    note: data?.sec4?.note || '',
-                    faqs: data?.sec4?.faqs?.length ? data.sec4.faqs : [{ question: '', ans: '' }],
-                },
-                lang: lang,
-                meta_title: data?.meta_title || '',
-                meta_description: data?.meta_description || '',
-                meta_keywords: data?.meta_keywords || '',
-                og_tag: data?.og_tag || '',
-                schema_markup: data?.schema_markup || '',
-            });
+        if (isFetching) return;
+        if (!data) {
+            setValues(initialValues);
+            return;
         }
-    }, [isSuccess, data]);
+        setValues({
+            banner: data?.sec1?.banner,
+            first_image: data?.sec3?.first?.image,
+            second_image: data?.sec3?.second?.image,
+            third_image: data?.sec3?.third?.image,
+            sec1: {
+                title: data?.sec1?.title || '',
+                sub_title: data?.sec1?.sub_title || '',
+                btn_name: data?.sec1?.btn_name || '',
+                btn_link: data?.sec1?.btn_link || '',
+            },
+            sec2: {
+                title1: data?.sec2?.title1 || '',
+                desc1: data?.sec2?.desc1 || '',
+                title2: data?.sec2?.title2 || '',
+                desc2: data?.sec2?.desc2 || '',
+                why_join: data?.sec2?.why_join || '',
+            },
+            sec3: {
+                title: data?.sec3?.title || '',
+                desc: data?.sec3?.desc || '',
+                first: { name: data?.sec3?.first?.name || '' },
+                second: { name: data?.sec3?.second?.name || '' },
+                third: { name: data?.sec3?.third?.name || '' },
+                btn_name: data?.sec3?.btn_name || '',
+                btn_link: data?.sec3?.btn_link || '',
+            },
+            sec4: {
+                note: data?.sec4?.note || '',
+                faqs: data?.sec4?.faqs?.length ? data.sec4.faqs : [{ question: '', ans: '' }],
+            },
+            lang: lang,
+            meta_title: data?.meta_title || '',
+            meta_description: data?.meta_description || '',
+            meta_keywords: data?.meta_keywords || '',
+            og_tag: data?.og_tag || '',
+            schema_markup: data?.schema_markup || '',
+        });
+    }, [data, isFetching, lang]);
 
     return (
         <>

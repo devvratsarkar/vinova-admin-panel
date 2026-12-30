@@ -46,9 +46,15 @@ export default function LocalizationPage({ langKey }) {
   const [addRows, setAddRows] = useState([emptyRow()]);
   const [edit, setEdit] = useState(null); // { oldKey, english, value }
 
+  const allKeys = useMemo(() => {
+    const keys = new Set();
+    Object.values(q).forEach((x) => Object.keys(x.data?.data?.[0] || {}).forEach((key) => keys.add(key)));
+    return [...keys];
+  }, [q.persian.data, q.arabic.data, q.english.data]);
+
   const rows = useMemo(
-    () => Object.keys(allData).map((key, index) => ({ id: index, english: key, value: allData[key] ?? "" })),
-    [allData]
+    () => allKeys.map((key, index) => ({ id: index, english: key, value: allData[key] ?? "" })),
+    [allKeys, allData]
   );
   const missing = rows.filter((r) => !String(r.value).trim()).length;
 
@@ -62,6 +68,7 @@ export default function LocalizationPage({ langKey }) {
   }, [rows, search, filter]);
 
   const refetchAll = () => Object.values(q).forEach((x) => x.refetch());
+  const textsOf = (key) => q[key].data?.data?.[0] || {};
 
   const saveNew = async (e) => {
     e.preventDefault();
@@ -70,10 +77,24 @@ export default function LocalizationPage({ langKey }) {
       toast.error("Enter the English text and its translation in every row");
       return;
     }
-    // new keys start empty in the other languages
+    const keys = entries.map((r) => r.english.trim());
+    if (new Set(keys).size !== keys.length) {
+      toast.error("The same English text is entered twice");
+      return;
+    }
+    const taken = keys.find((k) => Object.prototype.hasOwnProperty.call(textsOf(langKey), k));
+    if (taken) {
+      toast.error(`"${taken}" already exists, edit it from the list`);
+      return;
+    }
+    // new keys start empty in the other languages; a key another language already has keeps its text
     const payload = {};
     LANGS.forEach((l) => {
-      payload[l.key] = [Object.fromEntries(entries.map((r) => [r.english.trim(), l.key === langKey ? r.value : ""]))];
+      payload[l.key] = [Object.fromEntries(entries.map((r) => {
+        const key = r.english.trim();
+        if (l.key === langKey) return [key, r.value];
+        return [key, textsOf(l.key)[key] ?? (l.key === "english" ? key : "")];
+      }))];
     });
     const res = await addNewLanguage(payload);
     if (ok(res)) {
@@ -92,12 +113,22 @@ export default function LocalizationPage({ langKey }) {
       toast.error("Both fields are required");
       return;
     }
-    const payload = {
-      [langKey]: [{
-        ...(edit.oldKey !== edit.english && { [edit.oldKey]: null }), // renamed key: remove the old one
-        [edit.english]: edit.value,
-      }],
-    };
+    const newKey = edit.english.trim();
+    const renamed = edit.oldKey !== newKey;
+    if (renamed && Object.prototype.hasOwnProperty.call(textsOf(langKey), newKey)) {
+      toast.error(`"${newKey}" already exists`);
+      return;
+    }
+    // the English text is the key of every language: a renamed key moves in all of them, with their own texts
+    const payload = {};
+    LANGS.forEach((l) => {
+      if (l.key === langKey) {
+        payload[l.key] = [{ ...(renamed && { [edit.oldKey]: null }), [newKey]: edit.value }];
+      } else if (renamed) {
+        const old = textsOf(l.key)[edit.oldKey];
+        payload[l.key] = [{ [edit.oldKey]: null, [newKey]: l.key === "english" && (!old || old === edit.oldKey) ? newKey : old ?? "" }];
+      }
+    });
     const res = await addNewLanguage(payload);
     if (ok(res)) {
       refetchAll();

@@ -1089,11 +1089,13 @@ export const careerPageValidationSchema = Yup.object().shape({
     .required('Image is required')
     .test('fileFormat', 'Unsupported file format. Only .jpg, .jpeg, .png, .webp are allowed', (value) => {
       if (!value) return false;
+      if (typeof value === 'string') return true; // already saved image
       const supportedFormats = ['image/jpeg', 'image/png', 'image/webp'];
       return supportedFormats.includes(value.type);
     })
     .test('fileSize', 'File size must be less than 5MB', (value) => {
       if (!value) return false;
+      if (typeof value === 'string') return true;
       return value.size <= 5 * 1024 * 1024;
     }),
   title: Yup.string()

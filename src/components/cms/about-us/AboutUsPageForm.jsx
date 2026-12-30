@@ -120,7 +120,7 @@ export default function AboutUsPageForm({ lang }) {
     const [imagePreviews, setImagePreviews] = useState({});
 
     const [addData, { isLoading: loadingAddData }] = useAddUpdateAboutUsPageMutation();
-    const { data, isLoading, isSuccess, isFetching, refetch } = useGetAboutUsPageQuery(lang || 'en');
+    const { currentData: data, isLoading, isSuccess, isFetching, refetch } = useGetAboutUsPageQuery(lang || 'en');
     const singleData = data?.data || null;
 
     const initialValues = {
@@ -212,7 +212,7 @@ export default function AboutUsPageForm({ lang }) {
                         });
                     } else if (typeof value === 'object' && value !== null) {
                         flattenObjectForFormData(value, formKey);
-                    } else if (typeof value === 'string' && (value.startsWith('http://') || value.startsWith('https://'))) {
+                    } else if (key === 'image' && typeof value === 'string' && (value.startsWith('http://') || value.startsWith('https://'))) {
                         // Keep existing remote image URLs out of FormData; backend retains previous file
                         return;
                     } else {
@@ -358,7 +358,11 @@ export default function AboutUsPageForm({ lang }) {
     }, [lang, setFieldValue]);
 
     useEffect(() => {
-        if (!isSuccess || !singleData) return;
+        if (!singleData) {
+            setValues({ ...initialValues, lang: lang || 'en' });
+            setImagePreviews({});
+            return;
+        }
 
         const newImagePreviews = {};
 

@@ -5,6 +5,7 @@ import * as Yup from 'yup';
 import SunEditor from 'suneditor-react';
 import { options_for_sunEditor } from '../../commondata/formEditorOptions';
 import '../blogs/BlogForm.css';
+import useLangTabs from '../../hooks/useLangTabs';
 import PageHeader from '../../layouts/layoutcomponents/pageheader';
 import toast from 'react-hot-toast';
 import Loader from "../../layouts/layoutcomponents/loader"
@@ -14,6 +15,7 @@ import { useNavigate } from 'react-router-dom';
 
 export default function AddFaqs() {
   const navigate = useNavigate()
+  const { activeTab } = useLangTabs();
 
   const { refetch } = useGetAllFaqQuery()
   const [addFaqs, { isLoading: loadingAddFaq }] = useAddFaqMutation();
@@ -48,7 +50,7 @@ export default function AddFaqs() {
       <Row>
         <Col>
           <PageHeader
-            titles="FAQs"
+            titles={`FAQs (${activeTab?.toUpperCase()})`}
             active="Add FAQs"
             items={["Home", "FAQs Details"]}
             links={["/dashboard", "/cms/faqs"]}

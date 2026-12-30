@@ -5,6 +5,7 @@ import * as Yup from 'yup';
 import SunEditor from 'suneditor-react';
 import { options_for_sunEditor } from '../../commondata/formEditorOptions';
 import '../blogs/BlogForm.css';
+import useLangTabs from '../../hooks/useLangTabs';
 import PageHeader from '../../layouts/layoutcomponents/pageheader';
 import toast from 'react-hot-toast';
 import Loader from '../../layouts/layoutcomponents/loader';
@@ -14,6 +15,7 @@ import { faqValidationSchema } from '../../commondata/formvalidations';
 
 export default function EditFaqs() {
   const { id } = useParams();
+  const { activeTab } = useLangTabs();
   const navigate = useNavigate();
 
   const { refetch } = useGetAllFaqQuery();
@@ -61,7 +63,7 @@ export default function EditFaqs() {
       <Row>
         <Col>
           <PageHeader
-            titles="FAQs"
+            titles={`FAQs (${activeTab?.toUpperCase()})`}
             active="Edit FAQs"
             items={['Home', 'FAQs Details']}
             links={['/dashboard', '/cms/faqs']}

@@ -1,6 +1,7 @@
 import React from "react";
 import { Col, Row } from "react-bootstrap";
 import { Link, useParams } from "react-router-dom";
+import useLangTabs from "../../hooks/useLangTabs";
 import PageHeader from "../../layouts/layoutcomponents/pageheader";
 import Loader from "../../layouts/layoutcomponents/loader";
 import { usePermissions } from "../../commondata/usePermissions";
@@ -10,6 +11,7 @@ import "../blogs/BlogForm.css";
 
 export default function ViewFaqs() {
   const { id } = useParams();
+  const { activeTab } = useLangTabs();
   const { can } = usePermissions();
   const { data, isLoading } = useGetSingleFaqQuery(id);
   // the API returns one FAQ; older/translated responses may wrap it in an array
@@ -21,7 +23,7 @@ export default function ViewFaqs() {
     <>
       <Row>
         <Col>
-          <PageHeader titles="FAQs" active="View FAQs" items={["Home", "FAQs Details"]} links={["/dashboard", "/cms/faqs"]} />
+          <PageHeader titles={`FAQs (${activeTab?.toUpperCase()})`} active="View FAQs" items={["Home", "FAQs Details"]} links={["/dashboard", "/cms/faqs"]} />
         </Col>
       </Row>
 

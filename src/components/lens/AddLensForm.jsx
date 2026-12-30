@@ -17,6 +17,7 @@ import { options_for_sunEditor } from '../../commondata/formEditorOptions'
 import { useAddLensMutation, useGetAllLensQuery } from '../../redux/features/LensAPIEndPoint'
 import Loader from '../../layouts/layoutcomponents/loader'
 import toast from 'react-hot-toast'
+import { submitWithErrors } from '../../utils/formErrors'
 
 export default function AddLensForm({ lang }) {
     const dispatch = useDispatch()

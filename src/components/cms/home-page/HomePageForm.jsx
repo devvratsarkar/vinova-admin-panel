@@ -285,7 +285,7 @@ export default function HomePageForm({ lang }) {
         feature: [{ icon: '', name: '' }],
         video_section: { video: '', description: '' },
         lang: lang,
-        meta_title: '', meta_description: '', meta_keywords: [], og_tag: '', schema_markup: '',
+        meta_title: '', meta_description: '', meta_keywords: '', og_tag: '', schema_markup: '',
     }), []);
 
     const { values, touched, errors, handleSubmit, handleChange, handleBlur, setFieldValue } = useFormik({
@@ -332,7 +332,7 @@ export default function HomePageForm({ lang }) {
                 });
             };
 
-            flattenObjectForFormData(values);
+            flattenObjectForFormData({ ...values, lang });
 
             try {
                 const resp = await addData(formData);

@@ -19,7 +19,7 @@ export default function CareerPageForm({ lang }) {
     const [selectedImage, setSelectedImage] = useState(null);
 
     const [addData, { isLoading }] = useAddUpdateCareerPageMutation()
-    const { data, isLoading: loadingData, refetch, isSuccess } = useGetCareerPageQuery()
+    const { data, isLoading: loadingData, isFetching, isSuccess } = useGetCareerPageQuery(lang)
     const singleData = data?.data || null
 
 
@@ -31,7 +31,7 @@ export default function CareerPageForm({ lang }) {
         lang: lang,
         meta_title: '',
         meta_description: '',
-        meta_keywords: [],
+        meta_keywords: '',
         og_tag: '',
         schema_markup: '',
     };
@@ -41,8 +41,8 @@ export default function CareerPageForm({ lang }) {
         validationSchema: careerPageValidationSchema,
         onSubmit: async (values) => {
             const formData = new FormData();
-            Object.entries(values).forEach(([key, value]) => {
-                formData.append(key, value);
+            Object.entries({ ...values, lang }).forEach(([key, value]) => {
+                if (value !== null && value !== undefined) formData.append(key, value);
             });
             try {
                 const resp = await addData(formData)
@@ -75,14 +75,20 @@ export default function CareerPageForm({ lang }) {
     };
 
     useEffect(() => {
-        if (singleData) {
-            setFieldValue("title", singleData?.title)
-            setFieldValue("image", singleData?.image)
-            setFieldValue("desc", singleData?.desc)
-            setFieldValue("btn_txt", singleData?.btn_txt)
-            setSelectedImage(singleData?.image)
-        }
-    }, [isSuccess, singleData, setFieldValue])
+        if (isFetching) return;
+        const saved = singleData || {};
+        setFieldValue("title", saved.title || '')
+        setFieldValue("image", saved.image || '')
+        setFieldValue("desc", saved.desc || '')
+        setFieldValue("btn_txt", saved.btn_txt || '')
+        setFieldValue("meta_title", saved.meta_title || '')
+        setFieldValue("meta_description", saved.meta_description || '')
+        setFieldValue("meta_keywords", saved.meta_keywords || '')
+        setFieldValue("og_tag", saved.og_tags || saved.og_tag || '')
+        setFieldValue("schema_markup", saved.schema_markup || '')
+        setSelectedImage(saved.image || null)
+        setViewImage(!saved.image)
+    }, [isFetching, singleData, setFieldValue])
 
     return (
         <>

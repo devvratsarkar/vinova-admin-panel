@@ -4,6 +4,7 @@ import PageHeader from '../../../layouts/layoutcomponents/pageheader';
 import { useFormik } from 'formik';
 import { useAddHomeTryOnPageMutation, useGetHomeTryOnPageQuery } from '../../../redux/features/cmsEndPoints';
 import Loader from '../../../layouts/layoutcomponents/loader';
+import toast from 'react-hot-toast';
 import SeoForm from '../../seo-page/SeoForm';
 import SelectWithDragDrop from '../../common/SelectWithDragDrop';
 import { HomeTryOnPageValidationSchema } from '../../../commondata/formvalidations';
@@ -12,7 +13,7 @@ import { useGetFramesQuery } from '../../../redux/features/framesAPIEndPoint';
 export default function HomeTryOnPageForm({ lang }) {
     const { data: allFramesRes } = useGetFramesQuery()
     const [addHomeTryOnPage, { isLoading: adding }] = useAddHomeTryOnPageMutation();
-    const { data: res, isLoading, isSuccess } = useGetHomeTryOnPageQuery();
+    const { currentData: res, isLoading, isFetching, refetch } = useGetHomeTryOnPageQuery();
     const data = res?.data;
     const allFrames = Array.isArray(allFramesRes?.data?.frames)
         ? allFramesRes.data.frames
@@ -26,7 +27,7 @@ export default function HomeTryOnPageForm({ lang }) {
     }));
 
 
-    const initialValues = data || {
+    const initialValues = {
         banner: null,
         img1: null,
         img2: null,
@@ -91,16 +92,23 @@ export default function HomeTryOnPageForm({ lang }) {
                     formData.append('schema_markup', values.schema_markup || '');
 
                     // Append arrays
+                    if (!values.home_tryOn_fav.length) formData.append('home_tryOn_fav', '');
                     values.home_tryOn_fav.forEach((id) => {
                         formData.append('home_tryOn_fav', id);
                     });
+                    if (!values.BestSelling_Frames.length) formData.append('BestSelling_Frames', '');
                     values.BestSelling_Frames.forEach((id) => {
                         formData.append('BestSelling_Frames', id);
                     });
 
                     const response = await addHomeTryOnPage(formData);
+                    if (response?.error) {
+                        toast.error(response.error?.data?.message || 'Failed to save home try on page');
+                        return;
+                    }
                     if (response?.data?.http_status_code === 200 || response?.data?.http_status_code === 201) {
-                        // toast.success('Home Try On Page updated successfully');
+                        refetch();
+                        toast.success(response?.data?.message || 'Home try on page saved successfully');
                     }
                 } catch (error) {
                     console.error(error);
@@ -120,50 +128,53 @@ export default function HomeTryOnPageForm({ lang }) {
 
     // Prefill form when API data is fetched
     useEffect(() => {
-        if (isSuccess && data) {
-            setValues({
-                banner: data?.sec1?.banner,
-                img1: data?.sec2?.first?.image,
-                img2: data?.sec2?.second?.image,
-                img3: data?.sec2?.third?.image,
-                sec1: {
-                    title: data?.sec1?.title || '',
-                    desc: data?.sec1?.desc || '',
-                    btn1: {
-                        name: data?.sec1?.btn1?.name || '',
-                        link: data?.sec1?.btn1?.link || '',
-                    },
-                    btn2: {
-                        name: data?.sec1?.btn2?.name || '',
-                        link: data?.sec1?.btn2?.link || '',
-                    },
-                },
-                sec2: {
-                    title: data?.sec2?.title || '',
-                    first: {
-                        title: data?.sec2?.first?.title || '',
-                        desc: data?.sec2?.first?.desc || '',
-                    },
-                    second: {
-                        title: data?.sec2?.second?.title || '',
-                        desc: data?.sec2?.second?.desc || '',
-                    },
-                    third: {
-                        title: data?.sec2?.third?.title || '',
-                        desc: data?.sec2?.third?.desc || '',
-                    },
-                },
-                home_tryOn_fav: data?.home_tryOn_fav?.map(item => item._id) || [],
-                BestSelling_Frames: data?.BestSelling_Frames?.map(item => item._id) || [],
-                lang: lang,
-                meta_title: data?.meta_title || '',
-                meta_description: data?.meta_description || '',
-                meta_keywords: data?.meta_keywords || '',
-                og_tag: data?.og_tag || '',
-                schema_markup: data?.schema_markup || '',
-            });
+        if (isFetching) return;
+        if (!data) {
+            setValues(initialValues);
+            return;
         }
-    }, [isSuccess, data]);
+        setValues({
+            banner: data?.sec1?.banner,
+            img1: data?.sec2?.first?.image,
+            img2: data?.sec2?.second?.image,
+            img3: data?.sec2?.third?.image,
+            sec1: {
+                title: data?.sec1?.title || '',
+                desc: data?.sec1?.desc || '',
+                btn1: {
+                    name: data?.sec1?.btn1?.name || '',
+                    link: data?.sec1?.btn1?.link || '',
+                },
+                btn2: {
+                    name: data?.sec1?.btn2?.name || '',
+                    link: data?.sec1?.btn2?.link || '',
+                },
+            },
+            sec2: {
+                title: data?.sec2?.title || '',
+                first: {
+                    title: data?.sec2?.first?.title || '',
+                    desc: data?.sec2?.first?.desc || '',
+                },
+                second: {
+                    title: data?.sec2?.second?.title || '',
+                    desc: data?.sec2?.second?.desc || '',
+                },
+                third: {
+                    title: data?.sec2?.third?.title || '',
+                    desc: data?.sec2?.third?.desc || '',
+                },
+            },
+            home_tryOn_fav: data?.home_tryOn_fav?.map(item => item._id) || [],
+            BestSelling_Frames: data?.BestSelling_Frames?.map(item => item._id) || [],
+            lang: lang,
+            meta_title: data?.meta_title || '',
+            meta_description: data?.meta_description || '',
+            meta_keywords: data?.meta_keywords || '',
+            og_tag: data?.og_tag || '',
+            schema_markup: data?.schema_markup || '',
+        });
+    }, [data, isFetching, lang]);
 
 
     return (
