@@ -17,13 +17,15 @@ export const affiliateAPIEndPoint = catalogueSlice.injectEndpoints({
                     ...(params.toDate && { toDate: params.toDate }),
                 },
             }),
+            providesTags: ["AffiliateWithdrawals"],
         }),
         updateWithdrawalRequest: builder.mutation({
             query: ({ id, values }) => ({
                 url: `/update-request/${id}`,
                 method: "PUT",
                 body: values
-            })
+            }),
+            invalidatesTags: ["AffiliateWithdrawals"],
         }),
         getAllCouponRequestData: builder.query({
             query: (params = {}) => params?.export
@@ -39,13 +41,15 @@ export const affiliateAPIEndPoint = catalogueSlice.injectEndpoints({
                     ...(params.toDate && { toDate: params.toDate }),
                 },
             }),
+            providesTags: ["AffiliateCoupons"],
         }),
         updateCouponRequest: builder.mutation({
             query: ({ id, values }) => ({
                 url: `/affiliate-coupons/${id}`,
                 method: "PUT",
                 body: values
-            })
+            }),
+            invalidatesTags: ["AffiliateCoupons"],
         }),
     }),
 });

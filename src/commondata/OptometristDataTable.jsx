@@ -23,7 +23,7 @@ export const OptometristDataTable = ({ viewingTrash = false }) => {
 
     const handleStatusChange = async (id) => {
         try {
-            console.log('idddddddd', id);
+            // console.log('idddddddd', id);
             // const resp = await updateStatus(id)
             // if (resp?.data?.http_status_code === 200) {
             //     refetch()

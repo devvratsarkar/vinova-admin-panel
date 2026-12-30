@@ -6,7 +6,6 @@ import { closeModal } from "../../redux/slices/allModalSlice";
 export default function FeaturedImgModal() {
     const dispatch = useDispatch();
     const { isOpen, data } = useSelector((state) => state.allCommonModal);
-    console.log(data);
 
     return (
         <div>

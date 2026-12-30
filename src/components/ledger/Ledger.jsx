@@ -87,7 +87,7 @@ export default function Ledger() {
                 value={compact(data.totalExpenses)}
                 trend={data.expensesTrend}
                 unit={cur}
-                hint="Commissions, withdrawals, refunds, and discounts"
+                hint="withdrawals, refunds, and discounts"
               />
             </Col>
             <Col xs={12} md={6} xl={3}>
