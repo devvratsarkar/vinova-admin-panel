@@ -660,26 +660,12 @@ export const MENUITEMS = [
   {
     Items: [
       {
-        title: "Localization",
-        icon: "trending-up",
-        type: "sub",
-        active: false,
-        children: [
-          {
-            path: `${import.meta.env.BASE_URL}localization/fa`,
-            active: false,
-            title: "Persian",
-            permission: "view",
-            model: "Localization",
-          },
-          {
-            path: `${import.meta.env.BASE_URL}localization/ar`,
-            active: false,
-            title: "Arabic",
-            permission: "view",
-            model: "LocalizationArabic",
-          },
-        ],
+        path: `${import.meta.env.BASE_URL}website-translations`,
+        icon: "globe",
+        title: "Website Translations",
+        type: "link",
+        permission: "view",
+        model: "SiteText",
       },
     ],
   },

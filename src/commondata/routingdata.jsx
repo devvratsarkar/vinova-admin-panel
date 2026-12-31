@@ -1,6 +1,5 @@
 import React, { lazy } from "react";
 import RouteGuard from "./RouteGuard";
-import { Navigate } from "react-router-dom";
 
 const Dashboard = lazy(() => import("../components/dashboard/dashboard"));
 const Ledger = lazy(() => import("../components/ledger/Ledger"));
@@ -112,8 +111,7 @@ const InventoryWithoutVariant = lazy(() => import("../components/stocks/inventor
 const AddInventoryWithoutVariant = lazy(() => import("../components/stocks/inventory-without-variant/AddInventoryWithoutVariant"));
 const EditInventoryWithoutVariant = lazy(() => import("../components/stocks/inventory-without-variant/EditInventoryWithoutVariant"));
 const ViewInventoryWithoutVariant = lazy(() => import("../components/stocks/inventory-without-variant/ViewInventoryWithoutVariant"));
-const LocalizationFA = lazy(() => import("../components/localization/fa/LocalizationFA"));
-const LocalizationAR = lazy(() => import("../components/localization/ar/LocalizationAR"));
+const SiteTexts = lazy(() => import("../components/site-texts/SiteTexts"));
 const AllPosts = lazy(() => import("../components/blogs/AllPosts"));
 const AddNewPost = lazy(() => import("../components/blogs/AddNewPost"));
 const EditPost = lazy(() => import("../components/blogs/EditPost"));
@@ -747,20 +745,12 @@ export const RouterData = [
     element: <RouteGuard requiredPermissions={[{ category: "OptometristNetwork", action: "view" }]}><OptometristNetwork /></RouteGuard>,
   },
 
-  //  Localization
-  {
-    path: `${import.meta.env.BASE_URL}/localization/fa`,
-    element: <RouteGuard requiredPermissions={[{ category: "localization", action: "view" }]}><LocalizationFA /></RouteGuard>,
-  },
-  {
-    path: `${import.meta.env.BASE_URL}/localization/ar`,
-    element: <RouteGuard requiredPermissions={[{ category: "LocalizationArabic", action: "view" }]}><LocalizationAR /></RouteGuard>,
-  },
-  {
-    path: `${import.meta.env.BASE_URL}/localization/en`,
-    element: <Navigate to="/localization/fa" replace />, // English is the key of every text, so it has no list of its own
-  },
 
+  // Website translations
+  {
+    path: `${import.meta.env.BASE_URL}/website-translations`,
+    element: <RouteGuard requiredPermissions={[{ category: "SiteText", action: "view" }]}><SiteTexts /></RouteGuard>,
+  },
 
   // All Posts
   {
