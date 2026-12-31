@@ -1,5 +1,6 @@
 import React, { lazy } from "react";
 import RouteGuard from "./RouteGuard";
+import { Navigate } from "react-router-dom";
 
 const Dashboard = lazy(() => import("../components/dashboard/dashboard"));
 const Ledger = lazy(() => import("../components/ledger/Ledger"));
@@ -113,7 +114,6 @@ const EditInventoryWithoutVariant = lazy(() => import("../components/stocks/inve
 const ViewInventoryWithoutVariant = lazy(() => import("../components/stocks/inventory-without-variant/ViewInventoryWithoutVariant"));
 const LocalizationFA = lazy(() => import("../components/localization/fa/LocalizationFA"));
 const LocalizationAR = lazy(() => import("../components/localization/ar/LocalizationAR"));
-const LocalizationEN = lazy(() => import("../components/localization/en/LocalizationEN"));
 const AllPosts = lazy(() => import("../components/blogs/AllPosts"));
 const AddNewPost = lazy(() => import("../components/blogs/AddNewPost"));
 const EditPost = lazy(() => import("../components/blogs/EditPost"));
@@ -758,7 +758,7 @@ export const RouterData = [
   },
   {
     path: `${import.meta.env.BASE_URL}/localization/en`,
-    element: <RouteGuard requiredPermissions={[{ category: "LocalizationEnglish", action: "view" }]}><LocalizationEN /></RouteGuard>,
+    element: <Navigate to="/localization/fa" replace />, // English is the key of every text, so it has no list of its own
   },
 
 

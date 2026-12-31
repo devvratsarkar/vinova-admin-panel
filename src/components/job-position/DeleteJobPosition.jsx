@@ -39,7 +39,7 @@ export default function DeleteJobPosition() {
                     </Modal.Title>
                 </Modal.Header>
                 <Modal.Body className="text-center">
-                    Are Your Sure to delete this data?
+                    Are you sure you want to delete this data?
                 </Modal.Body>
                 <Modal.Footer className="justify-content-center">
                     <Button className="btn btn-outline-default cancel_button" variant="" onClick={() => dispatch(closeModal())} >

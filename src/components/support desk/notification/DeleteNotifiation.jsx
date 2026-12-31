@@ -34,7 +34,7 @@ export default function DeleteNotifiation() {
                     </Modal.Title>
                 </Modal.Header>
                 <Modal.Body className="text-center">
-                    Are Your Sure to delete this data?
+                    Are you sure you want to delete this data?
                     {/* {isLoading && <Loader /> || loading && <Loader />} */}
                 </Modal.Body>
                 <Modal.Footer className="justify-content-center">

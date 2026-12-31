@@ -64,7 +64,7 @@ export default function DeleteLensThickness() {
                     </Modal.Title>
                 </Modal.Header>
                 <Modal.Body className="text-center">
-                    {softDelete ? <p>Are Your Sure to delete this data?</p> : <p>Are Your Sure to delete this data permanantly?</p>}
+                    {softDelete ? <p>Are you sure you want to delete this data?</p> : <p>Are you sure you want to delete this data permanently?</p>}
                 </Modal.Body>
                 <Modal.Footer className="justify-content-center">
                     <Button className="btn btn-outline-default cancel_button" variant="" onClick={() => dispatch(closeModal())} >

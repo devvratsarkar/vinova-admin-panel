@@ -37,7 +37,7 @@ export default function DeleteField() {
                     </Modal.Title>
                 </Modal.Header>
                 <Modal.Body className="text-center">
-                    {softDelete ? "Are Your Sure to delete this data?" : "Are Your Sure to delete this data permanently?"}
+                    {softDelete ? "Are you sure you want to delete this data?" : "Are you sure you want to delete this data permanently?"}
                 </Modal.Body>
                 <Modal.Footer className="justify-content-center">
                     <Button className="btn btn-outline-default cancel_button" variant="" onClick={() => dispatch(closeModal())} >

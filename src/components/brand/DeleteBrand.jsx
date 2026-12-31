@@ -68,7 +68,7 @@ export default function DeleteBrand() {
                     </Modal.Title>
                 </Modal.Header>
                 <Modal.Body className="text-center">
-                    {softDelete ? <p>Are Your Sure you want to delete this data?</p> : <p>Are Your Sure you want to delete this data permanently?</p>}
+                    {softDelete ? <p>Are you sure you want to delete this data?</p> : <p>Are you sure you want to delete this data permanently?</p>}
 
                 </Modal.Body>
                 <Modal.Footer className="justify-content-center">

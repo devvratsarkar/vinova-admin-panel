@@ -3,25 +3,15 @@ import { Button, Col, Form, InputGroup, Modal, Row } from 'react-bootstrap'
 import { useFormik } from 'formik'
 import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
-import { Country, State } from 'country-state-city'
+import { Country } from 'country-state-city'
 import { closeModal } from '../../../redux/slices/allModalSlice'
 import { RegisterOptometristValidation } from '../../../commondata/formvalidations'
 import Loader from '../../../layouts/layoutcomponents/loader'
 import { useGetAllMembershipPlansQuery } from '../../../redux/features/membershipPlanAPIEndPoint'
 import { useRegisterOptometristMutation } from '../../../redux/features/optometristEnquiryAPIEndPoint'
+import { cleanLocalPhone, fullPhone, marketCountry, toPersianDigits } from '../../../utils/marketCountry'
 
-const IRAN_CODE = 'IR'
-const CURRENCY_CODE = 'IRR'
-const IRAN_NAME = Country.getCountryByCode(IRAN_CODE)?.name || 'Iran'
-const IRAN_DIAL = '۹۸'
-const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹'
 const countries = Country.getAllCountries()
-
-const toEnglishDigits = (value = '') =>
-    String(value).replace(/[۰-۹]/g, (d) => String(PERSIAN_DIGITS.indexOf(d)))
-
-const toIranianDigits = (value = '') =>
-    toEnglishDigits(value).replace(/\d/g, (d) => PERSIAN_DIGITS[d])
 
 export default function RegisterOptometristModal() {
     const { isOpen } = useSelector((state) => state.allCommonModal)
@@ -29,7 +19,10 @@ export default function RegisterOptometristModal() {
     const { data: plansRes } = useGetAllMembershipPlansQuery()
     const plans = plansRes?.data || []
     const [registerOptometrist, { isLoading }] = useRegisterOptometristMutation()
-    const states = State.getStatesOfCountry(IRAN_CODE)
+    // country, phone code, currency and states follow the market selected in the header
+    const selectedCountry = useSelector((state) => state.auth.country)
+    const market = marketCountry(selectedCountry)
+    const states = market.states
 
     const { values, errors, touched, handleChange, handleBlur, handleSubmit, setFieldValue } = useFormik({
         initialValues: {
@@ -37,7 +30,7 @@ export default function RegisterOptometristModal() {
             email: '',
             phone_number: '',
             store_name: '',
-            country: IRAN_CODE,
+            country: market.code,
             state: '',
             address: '',
             lat: '',
@@ -54,10 +47,10 @@ export default function RegisterOptometristModal() {
             const selectedState = states.find((s) => s.isoCode === vals.state)
             const res = await registerOptometrist({
                 ...formData,
-                country: IRAN_NAME,
-                country_code: IRAN_CODE,
-                currency_code: CURRENCY_CODE,
-                phone_number: `+${toEnglishDigits(IRAN_DIAL)} ${toEnglishDigits(phone_number ?? '')}`,
+                country: market.name,
+                country_code: market.code,
+                currency_code: market.currency,
+                phone_number: fullPhone(phone_number, market),
                 state: selectedState?.name || vals.state,
                 state_code: selectedState?.isoCode || vals.state,
                 lat: vals.lat === '' || vals.lat === null || vals.lat === undefined ? undefined : Number(vals.lat),
@@ -70,9 +63,8 @@ export default function RegisterOptometristModal() {
         },
     })
 
-    const handleIranPhoneChange = (e) => {
-        const value = toIranianDigits(e.target.value).replace(/[^۰-۹]/g, '').slice(0, 11)
-        setFieldValue('phone_number', value)
+    const handlePhoneChange = (e) => {
+        setFieldValue('phone_number', cleanLocalPhone(e.target.value, market))
     }
 
     return (
@@ -99,18 +91,18 @@ export default function RegisterOptometristModal() {
                                 <Form.Label>Phone number <span className="required_icon">*</span></Form.Label>
                                 <InputGroup>
                                     <InputGroup.Text>
-                                        <span className="me-1">🇮🇷</span>
-                                        +۹۸
+                                        <span className="me-1">{market.flag}</span>
+                                        +{market.persianDigits ? toPersianDigits(market.dial) : market.dial}
                                     </InputGroup.Text>
                                     <Form.Control
                                         type="tel"
                                         name="phone_number"
                                         inputMode="numeric"
-                                        maxLength={11}
+                                        maxLength={market.maxLength}
                                         dir="ltr"
                                         placeholder="Enter phone number"
                                         value={values.phone_number}
-                                        onChange={handleIranPhoneChange}
+                                        onChange={handlePhoneChange}
                                         onBlur={handleBlur}
                                     />
                                 </InputGroup>
@@ -138,7 +130,7 @@ export default function RegisterOptometristModal() {
                         <Col md={6}>
                             <Form.Group className="mb-3">
                                 <Form.Label>Country <span className="required_icon">*</span></Form.Label>
-                                <Form.Select name="country" value={IRAN_CODE} disabled>
+                                <Form.Select name="country" value={market.code} disabled>
                                     {countries.map((country) => (
                                         <option key={country.isoCode} value={country.isoCode}>{country.name}</option>
                                     ))}

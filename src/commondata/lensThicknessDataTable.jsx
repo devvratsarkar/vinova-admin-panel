@@ -21,8 +21,9 @@ function readThickness(response) {
   return { rows, total: Number.isFinite(total) ? total : rows.length };
 }
 
+// Coating column: only the linked coatings (lensFilters). `filters` is the separate free-text "Filters" field.
 function coatingNames(row) {
-  const list = Array.isArray(row?.filters) ? row.filters : Array.isArray(row?.lensFilters) ? row.lensFilters : [];
+  const list = Array.isArray(row?.lensFilters) ? row.lensFilters : [];
   return list.map((item) => (typeof item === "string" ? item : item?.name)).filter(Boolean);
 }
 

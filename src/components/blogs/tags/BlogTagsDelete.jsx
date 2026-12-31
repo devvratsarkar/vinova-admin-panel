@@ -36,7 +36,7 @@ export default function BlogTagsDelete() {
                     </Modal.Title>
                 </Modal.Header>
                 <Modal.Body className="text-center">
-                    Are Your Sure to delete this data?
+                    Are you sure you want to delete this data?
                     {isLoading || load && <Loader />}
                 </Modal.Body>
                 <Modal.Footer className="justify-content-center">

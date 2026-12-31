@@ -1,5 +1,12 @@
 import * as Yup from "yup";
 
+// A CMS button link: a full URL (https://...) or a path on the storefront (/uk-en/category/...), which works on every domain
+const linkString = (message) =>
+  Yup.string().test('link', message, (value) => {
+    const v = String(value ?? '').trim();
+    return !v || v.startsWith('/') || /^https?:\/\/\S+$/i.test(v) || /^(mailto:|tel:)/i.test(v);
+  });
+
 const FILE_SIZE_LIMIT = 2 * 1024 * 1024;
 
 export const UserLoginSchema = Yup.object().shape({
@@ -1061,13 +1068,16 @@ export const AddCmsJobApplicationValidation = Yup.object().shape({
     .typeError('Experience must be a number'),
   banner: Yup.mixed()
     .required('Banner image is required')
+    // a saved banner (path or URL) is valid as it is; only a newly picked file is checked
     .test('fileFormat', 'Unsupported file format. Only .jpg, .jpeg, .png, .webp are allowed', (value) => {
       if (!value) return false;
+      if (typeof value === 'string') return true;
       const supportedFormats = ['image/jpeg', 'image/png', 'image/webp'];
       return supportedFormats.includes(value.type);
     })
     .test('fileSize', 'File size must be less than 5MB', (value) => {
       if (!value) return false;
+      if (typeof value === 'string') return true;
       return value.size <= 5 * 1024 * 1024; // 5MB in bytes
     }),
   location: Yup.string()
@@ -1636,9 +1646,9 @@ export const HomePageValidationSchema = Yup.object().shape({
     desc: Yup.string().required('Description is required'),
     banner: Yup.array().min(1, 'At least one banner image is required'),
     first_bnt_name: Yup.string().required('First button name is required'),
-    first_btn_link: Yup.string().url('Must be a valid URL').required('First button link is required'),
+    first_btn_link: linkString('Must be a valid URL or a path like /uk-en/...').required('First button link is required'),
     sec_btn_name: Yup.string(),
-    sec_btn_link: Yup.string().url('Must be a valid URL'),
+    sec_btn_link: linkString('Must be a valid URL or a path like /uk-en/...'),
   }),
   sec5: Yup.object().shape({
     right: Yup.object().shape({
@@ -1699,14 +1709,14 @@ export const HomePageValidationSchema = Yup.object().shape({
     title: Yup.string().required('Title is required'),
     desc: Yup.string().required('Description is required'),
     btn_name: Yup.string().required('Button name is required'),
-    btn_link: Yup.string().url('Must be a valid URL').required('Button link is required'),
+    btn_link: linkString('Must be a valid URL or a path like /uk-en/...').required('Button link is required'),
   }),
   sec11: Yup.object().shape({
     img: Yup.string().required('Image is required'),
     title: Yup.string().required('Title is required'),
     desc: Yup.string().required('Description is required'),
     btn_name: Yup.string().required('Button name is required'),
-    btn_link: Yup.string().url('Must be a valid URL').required('Button link is required'),
+    btn_link: linkString('Must be a valid URL or a path like /uk-en/...').required('Button link is required'),
   }),
   sec12: Yup.object().shape({
     title: Yup.string().required('Title is required'),
@@ -1779,7 +1789,7 @@ export const affiliateValidationSchema = Yup.object({
     title: Yup.string().required('Title is required'),
     sub_title: Yup.string().required('Subtitle is required'),
     btn_name: Yup.string().required('Button name is required'),
-    btn_link: Yup.string().url('Invalid URL').required('Button link is required'),
+    btn_link: linkString('Must be a valid URL or a path like /uk-en/...').required('Button link is required'),
   }),
   sec2: Yup.object({
     title1: Yup.string().required('Title 1 is required'),
@@ -1801,7 +1811,7 @@ export const affiliateValidationSchema = Yup.object({
       name: Yup.string().required('Step 3 name is required'),
     }),
     btn_name: Yup.string().required('Button name is required'),
-    btn_link: Yup.string().url('Invalid URL').required('Button link is required'),
+    btn_link: linkString('Must be a valid URL or a path like /uk-en/...').required('Button link is required'),
   }),
   sec4: Yup.object({
     note: Yup.string().required('Note is required'),
@@ -1829,11 +1839,11 @@ export const HomeTryOnPageValidationSchema = Yup.object().shape({
     desc: Yup.string().required('Section 1 description is required'),
     btn1: Yup.object().shape({
       name: Yup.string().required('Button 1 name is required'),
-      link: Yup.string().required('Button 1 link is required').url('Button 1 link must be a valid URL'),
+      link: linkString('Button 1 link must be a valid URL or a path like /uk-en/...').required('Button 1 link is required'),
     }),
     btn2: Yup.object().shape({
       name: Yup.string().required('Button 2 name is required'),
-      link: Yup.string().required('Button 2 link is required').url('Button 2 link must be a valid URL'),
+      link: linkString('Button 2 link must be a valid URL or a path like /uk-en/...').required('Button 2 link is required'),
     }),
   }),
   sec2: Yup.object().shape({

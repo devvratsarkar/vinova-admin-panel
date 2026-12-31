@@ -260,6 +260,7 @@ export default function AddJobPosition() {
                                             setOptions={options_for_sunEditor}
                                             value={values.description}
                                         />
+                                        {errors.description && touched.description && <p className="text-danger">{errors.description}</p>}
                                     </Form.Group>
                                 </Row>
                                 <Row className="mb-4">
@@ -272,6 +273,7 @@ export default function AddJobPosition() {
                                             setOptions={options_for_sunEditor}
                                             value={values.requirement}
                                         />
+                                        {errors.requirement && touched.requirement && <p className="text-danger">{errors.requirement}</p>}
                                     </Form.Group>
                                 </Row>
                                 <Row className="mt-5">

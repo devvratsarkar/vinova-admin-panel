@@ -679,13 +679,6 @@ export const MENUITEMS = [
             permission: "view",
             model: "LocalizationArabic",
           },
-          {
-            path: `${import.meta.env.BASE_URL}localization/en`,
-            active: false,
-            title: "English",
-            permission: "view",
-            model: "LocalizationEnglish",
-          },
         ],
       },
     ],
